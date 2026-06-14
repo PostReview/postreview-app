@@ -1,4 +1,4 @@
-import createReplica from "app/core/createReplica"
+import createReplica from "../src/core/createReplica"
 import db from "./index"
 
 /*
