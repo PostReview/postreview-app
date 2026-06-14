@@ -1,6 +1,5 @@
 import Head from "next/head";
 import Image from "next/image";
-import { BlitzPage } from "@blitzjs/next";
 import Navbar from "src/core/components/Navbar"
 import Layout from "src/core/layouts/Layout"
 import transparencyPhoto from "public/transparency-photo.png"
@@ -10,7 +9,7 @@ import { SocialMetadata } from "src/core/components/SocialMetadata"
 
 const pageTitle = "Mission and Vision | PostReview"
 
-const MissionVisionPage: BlitzPage = () => {
+const MissionVisionPage = () => {
   return (
     <div className="flex flex-col min-h-screen bg-white">
       <Head>

@@ -1,12 +1,10 @@
 import Head from "next/head";
 import Link from "next/link";
 import Image from "next/image";
-import { useSession } from "@blitzjs/auth";
-import { useQuery } from "@blitzjs/rpc";
-import { BlitzPage, useParam } from "@blitzjs/next";
+import { useSession } from "next-auth/react";
+import { trpc } from "src/utils/trpc";
+import { useRouter } from "next/router";
 import Navbar from "src/core/components/Navbar"
-import getReviewAnswersByUserId from "src/queries/getReviewAnswersByUserId"
-import getUserInfo from "src/queries/getUserInfo"
 import { MyReviewsTable } from "src/core/components/MyReviewsTable"
 import { ProfileBgImage } from "src/core/components/ProfileBgImage"
 import { ProfileInfo } from "src/core/components/ProfileInfo"
@@ -16,12 +14,15 @@ import { SocialMetadata } from "src/core/components/SocialMetadata"
 import { Button } from "src/core/components/Button"
 
 const PublicProfileDetails = () => {
-  const userHandle = useParam("handle", "string") as String
-  const [userInfo] = useQuery(getUserInfo, { userHandle })
-  const [defaultArticlesWithReview] = useQuery(getReviewAnswersByUserId, {
-    currentUserId: userInfo?.id,
-  })
-  const session = useSession()
+  const router = useRouter()
+  const userHandle = router.query.handle as string
+  const { data: userInfo } = trpc.user.getUserInfo.useQuery({ userHandle })
+  const userId = userInfo?.id
+  const { data: defaultArticlesWithReview } = trpc.review.getReviewAnswersByUserId.useQuery(
+    { currentUserId: userId!, includeAnonymous: false },
+    { enabled: !!userId }
+  )
+  const { data: session } = useSession()
 
   const pageTitle = `${
     userInfo?.displayName ? userInfo?.displayName : userInfo?.handle
@@ -40,7 +41,7 @@ const PublicProfileDetails = () => {
         <div id="my-reviews-container" className="mx-4 mt-8 max-w-5xl">
           <h1 className="mx-2 text-2xl font-semibold text-gray-darkest dark:text-white">Reviews</h1>
           <div className="text-gray-darkest dark:text-white w-96 sm:w-[40rem]">
-            {defaultArticlesWithReview.length === 0 && (
+            {(defaultArticlesWithReview?.length ?? 0) === 0 && (
               <div
                 className="m-6 p-4 border-gray-medium
     flex flex-col w-96 sm:w-[40rem] h-32 justify-center"
@@ -63,13 +64,13 @@ const PublicProfileDetails = () => {
             )}
 
             <MyReviewsTable
-              articleWithReview={defaultArticlesWithReview}
+              articleWithReview={defaultArticlesWithReview ?? []}
               currentUser={userInfo}
               publicProfile
             />
           </div>
         </div>
-        {session?.userId === userInfo?.id && (
+        {session?.user?.id === userInfo?.id && (
           <div className="absolute left-0 m-2">
             <Button
               id="public-view-container"
@@ -84,7 +85,7 @@ const PublicProfileDetails = () => {
   )
 }
 
-const PublicProfilePage: BlitzPage = () => {
+const PublicProfilePage = () => {
   return (
     <div className="flex flex-col min-h-screen">
       <Navbar />

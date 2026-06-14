@@ -1,12 +1,11 @@
-import { useSession } from "@blitzjs/auth";
+import { useSession } from "next-auth/react";
 import { useRouter } from "next/router";
-import { BlitzPage } from "@blitzjs/next";
 import EnterDOI from "src/core/components/EnterDOI"
 import Navbar from "src/core/components/Navbar"
 import Layout from "src/core/layouts/Layout"
 
 const Browse = () => {
-  const session = useSession()
+  const { data: session } = useSession()
   const router = useRouter()
   const isAtRoot = router.pathname === "/"
 
@@ -20,7 +19,7 @@ const Browse = () => {
           id="search-bar-container"
           className="absolute flex flex-grow mt-60 mb-16 sm:w-3/5 w-full justify-center overflow-y-clip"
         >
-          {session?.userId ? (
+          {session?.user?.id ? (
             <EnterDOI session={session} />
           ) : (
             !isAtRoot && <EnterDOI session={session} />
@@ -31,7 +30,7 @@ const Browse = () => {
   )
 }
 
-const BrowsePage: BlitzPage = () => {
+const BrowsePage = () => {
   return (
     <>
       <Navbar hideSearch={true} />

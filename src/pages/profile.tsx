@@ -1,22 +1,17 @@
 import Head from "next/head";
 import Link from "next/link";
-import { useSession } from "@blitzjs/auth";
+import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/router";
-import { invoke, useMutation, useQuery } from "@blitzjs/rpc";
-import { BlitzPage } from "@blitzjs/next";
+import { trpc } from "src/utils/trpc";
 import { Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material"
 import { Box } from "@mui/system"
 import Navbar from "src/core/components/Navbar"
 import { useCurrentUser } from "src/core/hooks/useCurrentUser"
-import getReviewAnswersByUserId from "src/queries/getReviewAnswersByUserId"
 import { Suspense, useEffect, useState } from "react"
 import { MyReviewsTable } from "src/core/components/MyReviewsTable"
 import { MyReviewsEmptyState } from "src/core/components/MyReviewsEmptyState"
-import deleteUser from "src/mutations/deleteUser"
-import logout from "src/auth/mutations/logout"
 import { Button } from "src/core/components/Button"
 import Layout from "src/core/layouts/Layout"
-import resendVerification from "src/auth/mutations/resendVerification"
 import { ProfileEditDialog } from "src/core/components/ProfileEditDialog"
 import { ProfileBgImage } from "src/core/components/ProfileBgImage"
 import { ProfileInfo } from "src/core/components/ProfileInfo"
@@ -30,30 +25,32 @@ const Profile = () => {
   const [userInfo, setUserInfo] = useState(currentUser)
 
   // Article-related variables
-  const [defaultMyArticlesWithReview] = useQuery(getReviewAnswersByUserId, {
-    currentUserId: currentUser?.id,
-    includeAnonymous: true,
-  })
+  const userId = currentUser?.id
+  const { data: defaultMyArticlesWithReview } = trpc.review.getReviewAnswersByUserId.useQuery(
+    { currentUserId: userId!, includeAnonymous: true },
+    { enabled: !!userId }
+  )
   const [myArticlesWithReview, setMyArticlesWithReview] = useState(defaultMyArticlesWithReview)
 
   // Account-related variables
-  const [resendVerificationMutation, { isSuccess }] = useMutation(resendVerification)
+  const { mutateAsync: resendVerificationMutation } = trpc.auth.resendVerification.useMutation()
+  const { mutateAsync: deleteUserMutation } = trpc.user.deleteUser.useMutation()
   const [verificationSent, setVerificationSent] = useState(false)
-  const [logoutMutation] = useMutation(logout)
   const [isDeactivateAccountDialogOpen, setIsDeactivateAccountDialogOpen] = useState(false)
   const handleDeleteUser = async () => {
-    await invoke(deleteUser, currentUser?.id)
-    await logoutMutation()
+    if (!currentUser?.id) return
+    await deleteUserMutation(currentUser.id)
+    await signOut()
     router.push("/")
   }
 
   // Redirect when not logged in
-  const session = useSession()
+  const { data: session, status } = useSession()
   useEffect(() => {
-    if (!session.userId) {
-      router.push("/")
+    if (status === "unauthenticated") {
+      router.push("/login")
     }
-  })
+  }, [status, router])
 
   // Track the modal for editing the profile
   const [open, setOpen] = useState(false)
@@ -159,7 +156,7 @@ const Profile = () => {
   )
 }
 
-const ProfilePage: BlitzPage = () => {
+const ProfilePage = () => {
   return (
     <div className="flex flex-col min-h-screen">
       <Head>
@@ -170,7 +167,6 @@ const ProfilePage: BlitzPage = () => {
     </div>
   )
 }
-ProfilePage.authenticate = true
 ProfilePage.getLayout = (page) => <Layout title="Profile | PostReview">{page}</Layout>
 
 export default ProfilePage

@@ -1,7 +1,6 @@
 import Head from "next/head";
 import Link from "next/link";
 import Image from "next/image";
-import { BlitzPage, Routes } from "@blitzjs/next";
 import Layout from "src/core/layouts/Layout"
 import Navbar from "src/core/components/Navbar"
 import privacyPolicy from "public/privacy-policy.png"
@@ -63,7 +62,7 @@ const accordionStyle = {
   },
 }
 
-const PrivacyPolicyPage: BlitzPage = () => {
+const PrivacyPolicyPage = () => {
   // Track the state of individual accordion
   const [accordion, setAccordion] = React.useState({
     definitions: false,
@@ -126,7 +125,7 @@ const PrivacyPolicyPage: BlitzPage = () => {
           <p className="mx-6 mb-3">
             This privacy policy describes our policies and procedures on the collection, use and
             disclosure of your information when you use PostReview. See our{" "}
-            <Link href={Routes.TermsofUsePage()} className="underline hover:text-gray-medium">
+            <Link href="/terms-of-use" className="underline hover:text-gray-medium">
               terms of use
             </Link>{" "}
             for more information about the conditions of using PostReview.

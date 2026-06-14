@@ -1,7 +1,6 @@
 import Head from "next/head";
 import Link from "next/link";
 import Image from "next/image";
-import { BlitzPage } from "@blitzjs/next";
 import Navbar from "src/core/components/Navbar"
 import Layout from "src/core/layouts/Layout"
 import teamMemberAntonPhoto from "public/team-member-anton-photo.png"
@@ -12,7 +11,7 @@ import { SocialMetadata } from "src/core/components/SocialMetadata"
 
 const pageTitle = "Team | PostReview"
 
-const TeamPage: BlitzPage = () => {
+const TeamPage = () => {
   return (
     <div className="flex min-h-screen flex-col bg-white">
       <Head>

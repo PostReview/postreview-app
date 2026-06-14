@@ -1,6 +1,6 @@
-import { useMutation } from "@blitzjs/rpc";
-import { BlitzPage } from "@blitzjs/next";
+import { trpc } from "src/utils/trpc";
 import { useRouter } from "next/router";
+import { useSession } from "next-auth/react";
 import Layout from "src/core/layouts/Layout"
 import { useEffect, useState } from "react"
 import Navbar from "src/core/components/Navbar"
@@ -8,10 +8,16 @@ import { useCurrentUser } from "src/core/hooks/useCurrentUser"
 import { GetStarted } from "src/core/components/onboarding/GetStarted"
 import { EnterName } from "src/core/components/onboarding/EnterName"
 import { UploadYourPhoto } from "src/core/components/onboarding/UploadYourPhoto"
-import changeUserInfo from "src/mutations/changeUserInfo"
 
-const OnboardingPage: BlitzPage = () => {
+const OnboardingPage = () => {
   const router = useRouter()
+  const { status } = useSession()
+
+  useEffect(() => {
+    if (status === "unauthenticated") {
+      router.replace("/login")
+    }
+  }, [status, router])
 
   // Get the article id of interest
   const articleId = router.query.articleId as string | undefined
@@ -31,7 +37,7 @@ const OnboardingPage: BlitzPage = () => {
   const [currentPage, setCurrentPage] = useState("get-started")
 
   // DB mutation to change user info
-  const [changeUserInfoMutation] = useMutation(changeUserInfo)
+  const { mutateAsync: changeUserInfoMutation } = trpc.user.changeUserInfo.useMutation()
 
   return (
     <div className="flex flex-col min-h-screen bg-white dark:bg-black/60">
@@ -63,8 +69,6 @@ const OnboardingPage: BlitzPage = () => {
     </div>
   )
 }
-
-OnboardingPage.authenticate = true
 
 OnboardingPage.getLayout = (page) => <Layout title="Welcome | PostReview">{page}</Layout>
 

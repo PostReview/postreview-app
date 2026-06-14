@@ -1,28 +1,26 @@
-import { useMutation } from "@blitzjs/rpc";
-import { Router, useRouter } from "next/router";
-import { BlitzPage, useParam } from "@blitzjs/next";
+import { trpc } from "src/utils/trpc";
+import { useRouter } from "next/router";
 import Layout from "src/core/layouts/Layout"
 import { Suspense, useEffect, useState } from "react"
 import Navbar from "src/core/components/Navbar"
-import verifyEmail from "src/auth/mutations/verifyEmail"
 
-const VerifyEmailPage: BlitzPage = () => {
-  const code = useParam("code", "string")
+const VerifyEmailPage = () => {
   const router = useRouter()
-  const [verifyEmailMutation] = useMutation(verifyEmail)
+  const code = router.query.code as string
+  const { mutateAsync: verifyEmailMutation } = trpc.auth.verifyEmail.useMutation()
   const [error, setError] = useState(false)
-  const userId = router.query.userId as string | undefined
+  const userId = parseInt(router.query.userId as string) || 0
 
   useEffect(() => {
-    if (!code) {
+    if (!code || !userId) {
       return
     }
 
-    Router.prefetch("profile")
+    router.prefetch("/profile")
 
     verifyEmailMutation({ code, userId }).then((success) => {
       if (success) {
-        Router.replace("/profile")
+        router.replace("/profile")
       } else {
         setError(true)
       }

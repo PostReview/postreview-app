@@ -1,7 +1,6 @@
 import Head from "next/head"
-import { useQuery } from "@blitzjs/rpc"
-import { BlitzPage } from "@blitzjs/next"
-import { useSession } from "@blitzjs/auth"
+import { trpc } from "src/utils/trpc"
+import { useSession } from "next-auth/react"
 import React, { useEffect, useState } from "react"
 import Layout from "src/core/layouts/Layout"
 
@@ -9,15 +8,14 @@ import Layout from "src/core/layouts/Layout"
 import Navbar from "../core/components/Navbar"
 import { HowItWorks } from "src/core/components/HowItWorks"
 import ArticleList from "src/core/components/ArticleList"
-import getQuestionCategories from "src/queries/getQuestionCategories"
 import { NavDots } from "src/core/components/NavDots"
 import { SocialMetadata } from "src/core/components/SocialMetadata"
 
 const UserInfo = () => {
-  const session = useSession()
-  const [questionCategories] = useQuery(getQuestionCategories, undefined)
+  const { data: session } = useSession()
+  const { data: questionCategories } = trpc.review.getQuestionCategories.useQuery()
   const [questionCategory, setQuestionCategory] = useState("Overall")
-  const questionCategoryLabels = questionCategories.map(
+  const questionCategoryLabels = (questionCategories ?? []).map(
     (category) => category.questionCategory
   ) as any
   const allLabels = ["Overall"].concat(questionCategoryLabels)
@@ -86,12 +84,12 @@ const UserInfo = () => {
         questionCategory={questionCategory}
         setQuestionCategory={setQuestionCategory}
       />
-      {session.userId || <HowItWorks />}
+      {session?.user?.id != null || <HowItWorks />}
     </div>
   )
 }
 
-const Home: BlitzPage = () => {
+const Home = () => {
   return (
     <div className="flex min-h-screen flex-col">
       <Head>
@@ -105,7 +103,6 @@ const Home: BlitzPage = () => {
   )
 }
 
-Home.suppressFirstRenderFlicker = true
 Home.getLayout = (page) => <Layout title="PostReview">{page}</Layout>
 
 export default Home

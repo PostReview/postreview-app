@@ -1,7 +1,6 @@
 import Head from "next/head";
 import Link from "next/link";
 import Image from "next/image";
-import { BlitzPage } from "@blitzjs/next";
 import Layout from "src/core/layouts/Layout"
 import Navbar from "src/core/components/Navbar"
 import termsOfUse from "public/terms-of-use.png"
@@ -63,7 +62,7 @@ const accordionStyle = {
   },
 }
 
-const TermsofUsePage: BlitzPage = () => {
+const TermsofUsePage = () => {
   // Track the state of individual accordion
   const [accordion, setAccordion] = React.useState({
     scope: false,

@@ -1,16 +1,25 @@
 import Image from "next/image";
-import { useMutation } from "@blitzjs/rpc";
-import { BlitzPage } from "@blitzjs/next";
+import { trpc } from "src/utils/trpc";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/router";
 import Layout from "src/core/layouts/Layout"
-import forgotPassword from "src/auth/mutations/forgotPassword"
 import { Suspense, useEffect, useState } from "react"
 import Navbar from "src/core/components/Navbar"
 import { Formik } from "formik"
 import forgotPictureDarkMode from "public/forgot-picture-darkmode.png"
 import forgotPictureLightMode from "public/forgot-picture-lightmode.png"
 
-const ForgotPasswordPage: BlitzPage = () => {
-  const [forgotPasswordMutation, { isSuccess }] = useMutation(forgotPassword)
+const ForgotPasswordPage = () => {
+  const { data: session, status } = useSession()
+  const router = useRouter()
+
+  useEffect(() => {
+    if (status === "authenticated") {
+      router.replace("/")
+    }
+  }, [status, router])
+
+  const { mutateAsync: forgotPasswordMutation, isSuccess } = trpc.auth.forgotPassword.useMutation()
 
   // handle darkmode
   const [isDark, setIsDark] = useState(false)
@@ -106,7 +115,6 @@ const ForgotPasswordPage: BlitzPage = () => {
   );
 }
 
-ForgotPasswordPage.redirectAuthenticatedTo = "/"
 ForgotPasswordPage.getLayout = (page) => <Layout title="Forgot Your Password?">{page}</Layout>
 
 export default ForgotPasswordPage

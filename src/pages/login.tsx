@@ -1,14 +1,13 @@
 import Head from "next/head";
 import Link from "next/link";
 import Image from "next/image";
-import { useMutation } from "@blitzjs/rpc";
-import { BlitzPage, Routes } from "@blitzjs/next";
+import { useSession, signIn } from "next-auth/react";
+import { useRouter } from "next/router";
 import Layout from "src/core/layouts/Layout"
 import { Suspense, useEffect, useState } from "react"
 import Navbar from "src/core/components/Navbar"
 import { Formik } from "formik"
 import GoogleButton from "src/core/components/GoogleButton"
-import login from "src/auth/mutations/login"
 import { Button } from "src/core/components/Button"
 import detectiveDarkMode from "public/detective-darkmode.png"
 import detectiveLightMode from "public/detective-lightmode.png"
@@ -17,8 +16,16 @@ import { SocialMetadata } from "src/core/components/SocialMetadata"
 
 const pageTitle = "Log In | PostReview"
 
-const LoginPage: BlitzPage = () => {
-  const [loginMutation] = useMutation(login)
+const LoginPage = () => {
+  const { data: session, status } = useSession()
+  const router = useRouter()
+
+  useEffect(() => {
+    if (status === "authenticated") {
+      router.replace("/")
+    }
+  }, [status, router])
+
   const [showError, setShowError] = useState(false)
   const [isPasswordHidden, setIsPasswordHidden] = useState(true)
   const togglePasswordHidden = () => {
@@ -67,10 +74,15 @@ const LoginPage: BlitzPage = () => {
               }
               return errors
             }}
-            onSubmit={(values, { setSubmitting }) => {
-              loginMutation(values).catch((error) => {
-                setShowError(true)
+            onSubmit={async (values, { setSubmitting }) => {
+              const result = await signIn("credentials", {
+                email: values.email,
+                password: values.password,
+                redirect: false,
               })
+              if (!result?.ok) {
+                setShowError(true)
+              }
               setTimeout(() => {
                 setSubmitting(false)
               }, 400)
@@ -136,7 +148,7 @@ const LoginPage: BlitzPage = () => {
                   </button>
                 </div>
                 <div>
-                  <Link href={Routes.ForgotPasswordPage()} className="text-sm underline italic text-gray-dark dark:text-white/70">
+                  <Link href={"/forgot-password"} className="text-sm underline italic text-gray-dark dark:text-white/70">
                     Forgot your password?
                   </Link>
                 </div>
@@ -153,7 +165,7 @@ const LoginPage: BlitzPage = () => {
           </Formik>
           <div className="my-2 text-gray-darkest dark:text-white">
             Don&apos;t have an account?{" "}
-            <Link href={Routes.SignupPage()} className="text-sm text-center underline italic text-gray-dark dark:text-white/70">
+            <Link href={"/signup"} className="text-sm text-center underline italic text-gray-dark dark:text-white/70">
               Sign up today
             </Link>
           </div>
@@ -166,7 +178,6 @@ const LoginPage: BlitzPage = () => {
   );
 }
 
-LoginPage.redirectAuthenticatedTo = "/"
 LoginPage.getLayout = (page) => <Layout title={pageTitle}>{page}</Layout>
 
 export default LoginPage

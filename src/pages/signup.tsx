@@ -1,16 +1,13 @@
 import Head from "next/head";
 import Link from "next/link";
 import Image from "next/image";
-import { invoke, useMutation } from "@blitzjs/rpc";
-import { BlitzPage, Routes } from "@blitzjs/next";
+import { trpc } from "src/utils/trpc";
 import { useRouter } from "next/router";
 import Layout from "src/core/layouts/Layout"
 import { useEffect, useState } from "react"
 import Navbar from "src/core/components/Navbar"
 import { Formik } from "formik"
 import GoogleButton from "src/core/components/GoogleButton"
-import getUserInfo from "src/queries/getUserInfo"
-import signup from "src/auth/mutations/signup"
 import { Button } from "src/core/components/Button"
 import postReviewLogoDarkMode from "public/logo-darkmode.png"
 import postReviewLogoLightMode from "public/logo-lightmode.png"
@@ -21,7 +18,7 @@ import { SocialMetadata } from "src/core/components/SocialMetadata"
 
 const pageTitle = "Sign Up | PostReview"
 
-const SignupPage: BlitzPage = () => {
+const SignupPage = () => {
   const router = useRouter()
   const currentUser = useCurrentUser()
 
@@ -40,7 +37,8 @@ const SignupPage: BlitzPage = () => {
     }
   })
 
-  const [signupMutation] = useMutation(signup)
+  const utils = trpc.useUtils()
+  const { mutateAsync: signupMutation } = trpc.auth.signup.useMutation()
   const [showError, setShowError] = useState(false)
   const [isPasswordHidden, setIsPasswordHidden] = useState(true)
   const togglePasswordHidden = () => {
@@ -88,7 +86,7 @@ const SignupPage: BlitzPage = () => {
           <Formik
             initialValues={{ email: "", password: "", handle: "", terms: false, coc: false }}
             validate={(values) => {
-              const existingUser = invoke(getUserInfo, { userHandle: values.handle })
+              const existingUser = utils.user.getUserInfo.fetch({ userHandle: values.handle })
               return existingUser.then((foundUser) => {
                 const errors = {} as any
                 if (!values.email) {
@@ -217,11 +215,11 @@ const SignupPage: BlitzPage = () => {
                   </ThemeProvider>
                   <div className="my-4 inline text-gray-darkest dark:text-white">
                     I agree to the{" "}
-                    <Link href={Routes.TermsofUsePage()} className="underline italic text-gray-dark dark:text-white/90 hover:text-black" target="_blank">
+                    <Link href={"/terms-of-use"} className="underline italic text-gray-dark dark:text-white/90 hover:text-black" target="_blank">
                       Terms of Use
                     </Link>{" "}
                     and{" "}
-                    <Link href={Routes.PrivacyPolicyPage()} className="underline italic text-gray-dark dark:text-white/90 hover:text-black" target="_blank">
+                    <Link href={"/privacy-policy"} className="underline italic text-gray-dark dark:text-white/90 hover:text-black" target="_blank">
                       Privacy Policy
                     </Link>
                     <div className="text-xs font-semibold text-red">
@@ -240,7 +238,7 @@ const SignupPage: BlitzPage = () => {
                   </ThemeProvider>
                   <div className="my-4 inline text-gray-darkest dark:text-white">
                     I agree to the{" "}
-                    <Link href={Routes.CodeOfConductPage()} className="underline italic text-gray-dark dark:text-white/90 hover:text-black" target="_blank">
+                    <Link href={"/code-of-conduct"} className="underline italic text-gray-dark dark:text-white/90 hover:text-black" target="_blank">
                       Code of Conduct
                     </Link>
                     <div className="text-xs font-semibold text-red">
@@ -263,7 +261,7 @@ const SignupPage: BlitzPage = () => {
           <GoogleButton type="sign-up" />
           <div className="my-4 text-gray-darkest dark:text-white">
             Already have an account?{" "}
-            <Link href={Routes.LoginPage()} className="text-sm text-center underline italic text-gray-dark dark:text-white/90 hover:text-gray-darkest">
+            <Link href={"/login"} className="text-sm text-center underline italic text-gray-dark dark:text-white/90 hover:text-gray-darkest">
               Log in
             </Link>
           </div>

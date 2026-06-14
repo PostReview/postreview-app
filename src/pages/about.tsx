@@ -1,7 +1,6 @@
 import Head from "next/head";
 import Image from "next/image";
 import { useRouter } from "next/router";
-import { BlitzPage } from "@blitzjs/next";
 import Navbar from "src/core/components/Navbar"
 import twoScientistsPhoto from "public/two-scientists-photo.png"
 import peopleAroundTheWorld from "public/people-around-the-world.png"
@@ -11,7 +10,7 @@ import { SocialMetadata } from "src/core/components/SocialMetadata"
 
 const pageTitle = "Our Story | PostReview"
 
-const About: BlitzPage = () => {
+const About = () => {
   const router = useRouter()
   return (
     <div className="flex flex-col min-h-screen">

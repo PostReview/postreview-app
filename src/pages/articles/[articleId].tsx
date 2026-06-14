@@ -1,19 +1,14 @@
 import Head from "next/head";
 import Link from "next/link";
-import { useSession } from "@blitzjs/auth";
-import { useQuery } from "@blitzjs/rpc";
-import { BlitzPage, Routes, useParam } from "@blitzjs/next";
+import { useSession } from "next-auth/react";
+import { trpc } from "src/utils/trpc";
+import { useRouter } from "next/router";
 import Navbar from "src/core/components/Navbar"
 import { ReviewList } from "src/core/components/ReviewList"
-import getArticle from "src/queries/getArticle"
 import { useEffect, useState } from "react"
 import PopupReview from "src/core/components/PopupReview"
-import hasUserSunmittedReview from "src/queries/hasUserSubmittedReview"
 import { Dialog, DialogActions, DialogContent, DialogTitle, Snackbar } from "@mui/material"
 import { Button } from "src/core/components/Button"
-import getUsersWithReviewsByArticleId from "src/queries/getUsersWithReviewsByArticleId"
-import getQuestionCategories from "src/queries/getQuestionCategories"
-import getArticleScoresById from "src/queries/getArticleScoresById"
 import Layout from "src/core/layouts/Layout"
 import { ArticleSummaryScores } from "src/core/components/ArticleSummaryScores"
 import { ArticleMetadata } from "src/core/components/ArticleMetadata"
@@ -24,10 +19,11 @@ const ArticleDetails = (props) => {
   // The maximum rating
   const ratingScaleMax = 5
   // Get article information
-  const articleId = useParam("articleId", "string") as string
-  const [article] = useQuery(getArticle, articleId)
+  const router = useRouter()
+  const articleId = router.query.articleId as string
+  const { data: article } = trpc.article.getArticle.useQuery(articleId)
   // Article title
-  const [currentTitle, setCurrentTitle] = useState(article.title)
+  const [currentTitle, setCurrentTitle] = useState(article?.title ?? "")
 
   const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false)
   const [isConfirmDialogOpen, setIsConfirmDialogOpen] = useState(false)
@@ -45,13 +41,13 @@ const ArticleDetails = (props) => {
     setIsReviewDialogOpen(false)
   }
 
-  const [usersWithReview] = useQuery(getUsersWithReviewsByArticleId, {
-    currentArticleId: article.id,
+  const { data: usersWithReview } = trpc.review.getUsersWithReviewsByArticleId.useQuery({
+    currentArticleId: article?.id ?? "",
   })
 
-  const session = useSession()
-  const [defaultUserHasReview] = useQuery(hasUserSunmittedReview, {
-    userId: session?.userId,
+  const { data: session } = useSession()
+  const { data: defaultUserHasReview } = trpc.review.hasUserSubmittedReview.useQuery({
+    userId: session?.user?.id ?? null,
     articleId: articleId,
   })
   const [userHasReview, setUserHasReview] = useState(defaultUserHasReview)
@@ -68,23 +64,23 @@ const ArticleDetails = (props) => {
   const [snackbarOpen, setSnackbarOpen] = useState(false)
   const openReviewDialog = () => {
     // If the user is not logged in, show a snackbar
-    if (!session.userId) return setSnackbarOpen(true)
+    if (!session?.user?.id) return setSnackbarOpen(true)
     setIsReviewDialogOpen(true)
   }
 
   // For rendering question summary scores
-  const [questionCategories] = useQuery(getQuestionCategories, undefined)
-  const [articleScores] = useQuery(getArticleScoresById, {
-    currentArticleId: article.id,
+  const { data: questionCategories } = trpc.review.getQuestionCategories.useQuery()
+  const { data: articleScores } = trpc.article.getArticleScoresById.useQuery({
+    currentArticleId: article?.id ?? "",
   })
 
   // Calculate total rating
-  const totalRating = articleScores.reduce((prev, current) => {
-    return prev + current._avg.response! / articleScores.length
+  const totalRating = (articleScores ?? []).reduce((prev, current) => {
+    return prev + (current._avg.response ?? 0) / (articleScores?.length ?? 1)
   }, 0)
 
   // Track if the article has a review at all
-  const articleHasReview = usersWithReview.length === 0 ? false : true
+  const articleHasReview = (usersWithReview ?? []).length === 0 ? false : true
 
   // Track the accordion state
   const [isAccordionOpen, setIsAccordionOpen] = useState(false)
@@ -174,7 +170,7 @@ const ArticleDetails = (props) => {
   )
 }
 
-const ArticlePage: BlitzPage = () => {
+const ArticlePage = () => {
   return (
     <div className="flex flex-col min-h-screen bg-white dark:bg-gray-darkest">
       <Navbar />

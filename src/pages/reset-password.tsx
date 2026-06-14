@@ -1,10 +1,9 @@
 import Link from "next/link";
 import Image from "next/image";
-import { useMutation } from "@blitzjs/rpc";
+import { trpc } from "src/utils/trpc";
+import { useSession } from "next-auth/react";
 import { useRouter } from "next/router";
-import { BlitzPage, Routes } from "@blitzjs/next";
 import Layout from "src/core/layouts/Layout"
-import resetPassword from "src/auth/mutations/resetPassword"
 import { Formik } from "formik"
 import { Suspense, useEffect, useState } from "react"
 import Navbar from "src/core/components/Navbar"
@@ -12,11 +11,18 @@ import { BsEye, BsEyeSlash } from "react-icons/bs"
 import resetPasswordDarkMode from "public/reset-password-darkmode.png"
 import resetPasswordLightMode from "public/reset-password-lightmode.png"
 
-const ResetPasswordPage: BlitzPage = () => {
+const ResetPasswordPage = () => {
+  const { data: session, status } = useSession()
   const router = useRouter()
+
+  useEffect(() => {
+    if (status === "authenticated") {
+      router.replace("/")
+    }
+  }, [status, router])
+
   const query = router.query
-  const [resetPasswordMutation, { isSuccess }] = useMutation(resetPassword)
-  const router = useRouter()
+  const { mutateAsync: resetPasswordMutation, isSuccess } = trpc.auth.resetPassword.useMutation()
 
   const [isPasswordHidden, setIsPasswordHidden] = useState(true)
   const togglePasswordHidden = () => {
@@ -58,7 +64,7 @@ const ResetPasswordPage: BlitzPage = () => {
             <div>
               <h2>Password changed successfully!</h2>
               <p>
-                Go to the <Link href={Routes.Home()}>homepage</Link>
+                Go to the               <Link href={"/"}>homepage</Link>
               </p>
             </div>
           ) : (
@@ -171,7 +177,6 @@ const ResetPasswordPage: BlitzPage = () => {
   )
 }
 
-ResetPasswordPage.redirectAuthenticatedTo = "/"
 ResetPasswordPage.getLayout = (page) => (
   <Layout title="Reset Your Password | PostReview">{page}</Layout>
 )
