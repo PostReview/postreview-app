@@ -1,7 +1,7 @@
-import type { Config } from "@jest/types"
+import { createJestConfig } from "@blitzjs/next/jest"
 
-const config: Config.InitialOptions = {
-  preset: "blitz",
+const config = {
+  // Add custom config here if needed
 }
 
-export default config
+export default createJestConfig(config)

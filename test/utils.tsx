@@ -1,6 +1,7 @@
-import { RouterContext, BlitzRouter, BlitzProvider } from "blitz"
+import { RouterContext, BlitzProvider } from "@blitzjs/next"
 import { render as defaultRender } from "@testing-library/react"
 import { renderHook as defaultRenderHook } from "@testing-library/react-hooks"
+import type { NextRouter } from "next/router"
 
 export * from "@testing-library/react"
 
@@ -69,7 +70,7 @@ export function renderHook(
   return defaultRenderHook(hook, { wrapper, ...options })
 }
 
-export const mockRouter: BlitzRouter = {
+export const mockRouter: NextRouter = {
   basePath: "",
   pathname: "/",
   route: "/",
@@ -95,11 +96,11 @@ export const mockRouter: BlitzRouter = {
 
 type DefaultParams = Parameters<typeof defaultRender>
 type RenderUI = DefaultParams[0]
-type RenderOptions = DefaultParams[1] & { router?: Partial<BlitzRouter>; dehydratedState?: unknown }
+type RenderOptions = DefaultParams[1] & { router?: Partial<NextRouter>; dehydratedState?: unknown }
 
 type DefaultHookParams = Parameters<typeof defaultRenderHook>
 type RenderHook = DefaultHookParams[0]
 type RenderHookOptions = DefaultHookParams[1] & {
-  router?: Partial<BlitzRouter>
+  router?: Partial<NextRouter>
   dehydratedState?: unknown
 }
