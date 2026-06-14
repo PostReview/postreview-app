@@ -1,58 +1,68 @@
-import router, { Router } from "next/router"
-import { useQueryErrorResetBoundary } from "@blitzjs/rpc"
+import router from "next/router"
+import type { AppProps } from "next/app"
+import { SessionProvider } from "next-auth/react"
+import React from "react"
 
-import {
-  AppProps,
-  ErrorBoundary,
-  ErrorComponent as DefaultErrorComponent,
-  ErrorFallbackProps,
-  ErrorComponent,
-} from "@blitzjs/next"
-
-// Load algolia theme first then customize it in the css file
 import "@algolia/autocomplete-theme-classic"
 import "src/core/styles/index.css"
 import { ThemeProvider, createTheme } from "@mui/material/styles"
-import { AuthenticationError, AuthorizationError } from "blitz"
-import { withBlitz } from "src/blitz-client"
+import { trpc } from "src/utils/trpc"
 
-function App({ Component, pageProps }: AppProps) {
-  const getLayout = Component.getLayout || ((page) => page)
-  // Specify typeface fonts for the MUI components
-  const theme = createTheme({
-    typography: {
-      fontFamily: ["Fira Sans", "Roboto", '"Helvetica Neue"', "Arial", "sans-serif"].join(","),
-    },
-  })
+const theme = createTheme({
+  typography: {
+    fontFamily: ["Fira Sans", "Roboto", '"Helvetica Neue"', "Arial", "sans-serif"].join(","),
+  },
+})
+
+function App({ Component, pageProps: { session, ...pageProps } }: AppProps) {
+  const getLayout = (Component as any).getLayout || ((page: React.ReactNode) => page)
+
   return (
-    <ThemeProvider theme={theme}>
-      <ErrorBoundary
-        FallbackComponent={RootErrorFallback}
-        onReset={useQueryErrorResetBoundary().reset}
-      >
-        {getLayout(<Component {...pageProps} />)}
-      </ErrorBoundary>
-    </ThemeProvider>
+    <SessionProvider session={session}>
+      <ThemeProvider theme={theme}>
+        <ErrorBoundary>
+          {getLayout(<Component {...pageProps} />)}
+        </ErrorBoundary>
+      </ThemeProvider>
+    </SessionProvider>
   )
 }
 
-export default withBlitz(App)
+export default trpc.withTRPC(App)
 
-function RootErrorFallback({ error, resetErrorBoundary }: ErrorFallbackProps) {
-  if (error instanceof AuthenticationError) {
-    router.push("/login")
-    resetErrorBoundary()
-    return null
-  } else if (error instanceof AuthorizationError) {
-    return (
-      <ErrorComponent
-        statusCode={error.statusCode}
-        title="Sorry, you are not authorized to access this"
-      />
-    )
-  } else {
-    return (
-      <ErrorComponent statusCode={error.statusCode || 400} title={error.message || error.name} />
-    )
+type ErrorBoundaryProps = { children: React.ReactNode }
+type ErrorBoundaryState = { hasError: boolean; error?: Error }
+
+class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  constructor(props: ErrorBoundaryProps) {
+    super(props)
+    this.state = { hasError: false }
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, error }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="flex min-h-screen items-center justify-center bg-white dark:bg-gray-darkest">
+          <div className="text-center">
+            <h1 className="text-4xl font-bold text-gray-darkest dark:text-white">Something went wrong</h1>
+            <p className="mt-4 text-gray-medium">{this.state.error?.message}</p>
+            <button
+              className="mt-6 rounded-lg bg-green px-4 py-2 text-white"
+              onClick={() => {
+                this.setState({ hasError: false, error: undefined })
+                router.push("/")
+              }}
+            >
+              Go home
+            </button>
+          </div>
+        </div>
+      )
+    }
+    return this.props.children
   }
 }
