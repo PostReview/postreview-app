@@ -1,10 +1,7 @@
 import Link from "next/link";
-import { Routes } from "@blitzjs/next";
-import { useMutation } from "@blitzjs/rpc";
-import { AuthenticationError } from "blitz";
+import { signIn } from "next-auth/react";
 import { LabeledTextField } from "src/core/components/LabeledTextField"
 import { Form, FORM_ERROR } from "src/core/components/Form"
-import login from "src/auth/mutations/login"
 import { Login } from "src/auth/validations"
 
 type LoginFormProps = {
@@ -12,7 +9,6 @@ type LoginFormProps = {
 }
 
 export const LoginForm = (props: LoginFormProps) => {
-  const [loginMutation] = useMutation(login)
 
   return (
     <div>
@@ -23,17 +19,19 @@ export const LoginForm = (props: LoginFormProps) => {
         schema={Login}
         initialValues={{ email: "", password: "" }}
         onSubmit={async (values) => {
-          try {
-            await loginMutation(values)
+          const result = await signIn("credentials", {
+            email: values.email,
+            password: values.password,
+            redirect: false,
+          })
+          if (result?.ok) {
             props.onSuccess?.()
-          } catch (error) {
-            if (error instanceof AuthenticationError) {
-              return { [FORM_ERROR]: "Sorry, those credentials are invalid" }
-            } else {
-              return {
-                [FORM_ERROR]:
-                  "Sorry, we had an unexpected error. Please try again. - " + error.toString(),
-              }
+          } else {
+            return {
+              [FORM_ERROR]:
+                result?.error === "CredentialsSignin"
+                  ? "Sorry, those credentials are invalid"
+                  : "Sorry, we had an unexpected error. Please try again. - " + (result?.error ?? "Unknown error"),
             }
           }
         }}
@@ -41,14 +39,14 @@ export const LoginForm = (props: LoginFormProps) => {
         <LabeledTextField name="email" label="Email" placeholder="Email" />
         <LabeledTextField name="password" label="Password" placeholder="Password" type="password" />
         <div>
-          <Link href={Routes.ForgotPasswordPage()}>
+          <Link href={"/forgot-password"}>
             Forgot your password?
           </Link>
         </div>
       </Form>
 
       <div style={{ marginTop: "1rem" }}>
-        Or <Link href={Routes.SignupPage()}>Sign Up</Link>
+        Or <Link href={"/signup"}>Sign Up</Link>
       </div>
     </div>
   )

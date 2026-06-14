@@ -1,7 +1,6 @@
-import { useMutation } from "@blitzjs/rpc";
+import { trpc } from "src/utils/trpc"
 import { LabeledTextField } from "src/core/components/LabeledTextField"
 import { Form, FORM_ERROR } from "src/core/components/Form"
-import signup from "src/auth/mutations/signup"
 import { Signup } from "src/auth/validations"
 
 type SignupFormProps = {
@@ -9,7 +8,7 @@ type SignupFormProps = {
 }
 
 export const SignupForm = (props: SignupFormProps) => {
-  const [signupMutation] = useMutation(signup)
+  const { mutateAsync: signupMutation } = trpc.auth.signup.useMutation()
 
   return (
     <div>

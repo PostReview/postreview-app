@@ -1,15 +1,13 @@
-import { invoke, useMutation } from "@blitzjs/rpc";
+import { trpc } from "src/utils/trpc";
 import { AppBar, Button, Dialog, IconButton, Toolbar, Typography } from "@mui/material"
 import React, { useRef, useState } from "react"
 import CloseIcon from "@mui/icons-material/Close"
-import changeUserInfo from "src/mutations/changeUserInfo"
 import { Field, Formik, Form, FormikValues, ErrorMessage } from "formik"
-import getUserInfo from "src/queries/getUserInfo"
 import { Widget } from "@uploadcare/react-widget"
-import changeAvatar from "src/mutations/changeAvatar"
 import { AvatarIcon } from "./AvatarIcon"
 
 export const ProfileEditDialog = (props) => {
+  const utils = trpc.useUtils()
   const UPLOADCARE_PUBLIC_KEY = process.env.UPLOADCARE_PUBLIC_KEY
   const { open, setOpen, userInfo, setUserInfo } = props
 
@@ -42,10 +40,10 @@ export const ProfileEditDialog = (props) => {
     setAboutMe(value)
   }
 
-  const [changeUserinfoMutation] = useMutation(changeUserInfo)
+  const changeUserinfoMutation = trpc.user.changeUserInfo.useMutation()
 
   const widgetApi = useRef<any>()
-  const [changeAvatarMutation] = useMutation(changeAvatar)
+  const changeAvatarMutation = trpc.user.changeAvatar.useMutation()
 
   // Track the avatar icon URL
   const [icon, setIcon] = useState(userInfo.icon)
@@ -119,14 +117,14 @@ export const ProfileEditDialog = (props) => {
               }}
               onSubmit={async (values) => {
                 setUserInfo({ id: userInfo.id, icon: icon, ...values })
-                changeUserinfoMutation({ id: userInfo.id, ...values, icon: icon })
+                changeUserinfoMutation.mutate({ id: userInfo.id, ...values, icon: icon })
                 setOpen(false)
                 // Reload the page to reflect the change on the user avatar in the nav bar
                 // (TODO: Make the icon change reactive in the nav bar)
                 window.location.reload()
               }}
               validate={(values) => {
-                const existingUser = invoke(getUserInfo, { userHandle: values.handle })
+                const existingUser = utils.user.getUserInfo.fetch({ userHandle: values.handle })
                 return existingUser.then((foundUser) => {
                   const errors = {} as any
 

@@ -1,12 +1,14 @@
-import { SecurePassword } from "@blitzjs/auth/secure-password";
-import securePassword from "secure-password"
+import { hash as secureHash, verify as secureVerify, VALID, VALID_NEEDS_REHASH } from "src/server/secure-password"
 
 export const hashPassword = async (password: string) => {
-  return await SecurePassword.hash(password)
+  return await secureHash(password)
 }
 
 export const verifyPassword = async (hashedPassword: string | null, password: string | null) => {
-  return await SecurePassword.verify(hashedPassword, password)
+  if (!hashedPassword || !password) {
+    throw new Error("Invalid credentials")
+  }
+  return await secureVerify(hashedPassword, password)
 }
 
 export async function generateCode(secret: string) {
@@ -16,7 +18,7 @@ export async function generateCode(secret: string) {
 export async function verifyCode(code: string, secret: string | null) {
   try {
     const result = await verifyPassword(code, secret)
-    return [securePassword.VALID, securePassword.VALID_NEEDS_REHASH].includes(result)
+    return [VALID, VALID_NEEDS_REHASH].includes(result)
   } catch (error) {
     return false
   }

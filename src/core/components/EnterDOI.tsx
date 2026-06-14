@@ -1,13 +1,11 @@
 import { useRouter } from "next/router";
-import { invoke, useMutation } from "@blitzjs/rpc";
+import { trpc } from "src/utils/trpc";
 import React from "react"
 import { Autocomplete } from "./Autocomplete"
 import { getAlgoliaResults } from "@algolia/autocomplete-js"
 import algoliasearch from "algoliasearch"
 import SearchResultArticle from "./SearchResultArticle"
 import { cleanCrossRefItem } from "../cleanCrossRefItem"
-import getArticleByDoi from "src/queries/getArticleByDoi"
-import addArticle from "src/mutations/addArticle"
 import SearchResultUser from "./SearchResultUser"
 
 const searchClient = algoliasearch(
@@ -18,17 +16,18 @@ const searchClient = algoliasearch(
 export default function EnterDOI(props) {
   const { session } = props
   const router = useRouter()
-  const [addArticleMutation] = useMutation(addArticle)
+  const addArticleMutation = trpc.article.addArticle.useMutation()
+  const utils = trpc.useUtils()
 
   async function handleArticleAdd(newArticle) {
     // Check if the article already exists in our database
-    const existingArticle = await invoke(getArticleByDoi, newArticle.doi)
+    const existingArticle = await utils.article.getArticleByDoi.fetch(newArticle.doi)
     // If the article is already in there, go to the existing article
     if (existingArticle) router.push(`/articles/${existingArticle.id}`)
 
     // If the article is new, push to our database
-    const addedArticle = await invoke(addArticleMutation, {
-      addedById: session?.userId || undefined,
+    const addedArticle = await addArticleMutation.mutateAsync({
+      addedById: session?.user?.id || undefined,
       authorString: newArticle.authors,
       ...newArticle,
     })
@@ -56,7 +55,7 @@ export default function EnterDOI(props) {
       <Autocomplete
         placeholder="Search Title, Author, DOI"
         openOnFocus={false}
-        getSources={({ query }) => {
+        getSources={(({ query }) => {
           // If the input is a DOI, return the specific paper
           // `https://api.crossref.org/works/${matchedDOI}`
           const matchedDOI = query?.match(/10.\d{4,9}\/[-._;()\/:A-Z0-9]+$/i)
@@ -161,7 +160,7 @@ export default function EnterDOI(props) {
                 )
               },
               getItemInputValue({ item }) {
-                return item.description
+                return item.description as string
               },
               templates: {
                 item({ item, components }) {
@@ -171,7 +170,7 @@ export default function EnterDOI(props) {
               },
             },
           ];
-        }}
+        }) as any}
       />
     </div>
   );

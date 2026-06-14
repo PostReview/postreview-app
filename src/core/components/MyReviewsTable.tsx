@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { useQuery } from "@blitzjs/rpc";
+import { trpc } from "src/utils/trpc";
 import React from "react"
-import getQuestionCategories from "src/queries/getQuestionCategories"
 import { FaBarcode, FaCrown } from "react-icons/fa"
 import { Review } from "src/core/components/Review"
 
@@ -9,7 +8,7 @@ export const MyReviewsTable = (props) => {
   // Rating scale max
   const ratingScaleMax = 5
   const { articleWithReview, currentUser, publicProfile } = props
-  const [questionCategories] = useQuery(getQuestionCategories, undefined)
+  const { data: questionCategories } = trpc.review.getQuestionCategories.useQuery()
 
   return (
     <>

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { useSession } from "@blitzjs/auth";
+import { useSession } from "next-auth/react";
 import { useRouter } from "next/router";
 import {
   AccordionDetails,
@@ -21,7 +21,7 @@ import { AiFillTwitterCircle } from "react-icons/ai"
 
 export const DrawerMenu = (props) => {
   const { open, setOpen } = props
-  const session = useSession()
+  const { data: session } = useSession()
   const router = useRouter()
 
   // Style the MUI accordion components
@@ -68,7 +68,7 @@ export const DrawerMenu = (props) => {
           <List>
             <ListItemButton
               sx={{ ...hoverSx }}
-              onClick={() => router.push(session.userId ? "/" : "/?search=true")}
+              onClick={() => router.push(session?.user?.id ? "/" : "/?search=true")}
             >
               <Typography sx={{ fontWeight: "bold" }}>Home</Typography>
             </ListItemButton>

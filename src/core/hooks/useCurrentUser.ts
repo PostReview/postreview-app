@@ -1,7 +1,6 @@
-import { useQuery } from "@blitzjs/rpc";
-import getCurrentUser from "src/users/queries/getCurrentUser"
+import { trpc } from "src/utils/trpc"
 
 export const useCurrentUser = () => {
-  const [user] = useQuery(getCurrentUser, null, { retry: 3 })
-  return user
+  const { data: user } = trpc.user.getCurrentUser.useQuery(undefined, { retry: 3 })
+  return user ?? null
 }

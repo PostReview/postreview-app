@@ -1,9 +1,6 @@
-import { useQuery, useMutation, invoke } from "@blitzjs/rpc";
-import getReviewQuestions from "src/queries/getReviewQuestions"
+import { trpc } from "src/utils/trpc";
 import React, { useEffect, useState } from "react"
 import { ReviewQuestion } from "./ReviewQuestion"
-import addReview from "src/mutations/addReview"
-import getReviewAnswersByArticleAndUserIds from "src/queries/getReviewAnswersByArticleAndUserIds"
 import {
   alpha,
   Backdrop,
@@ -16,8 +13,6 @@ import {
   ThemeProvider,
 } from "@mui/material"
 import { Button } from "./Button"
-import getReviewCommentByArticleAndUserIds from "src/queries/getReviewCommentByArticleAndUserIds"
-import addReviewComment from "src/mutations/addReviewComment"
 import { ArticleMetadata } from "./ArticleMetadata"
 import ThankYouBadge from "./ThankYouBadge"
 
@@ -31,13 +26,12 @@ export default function PopupReview(prop) {
     session,
     articleHasReview,
   } = prop
-  const [reviewQuestions] = useQuery(getReviewQuestions, undefined)
+  const { data: reviewQuestions } = trpc.review.getReviewQuestions.useQuery()
   const reviewAnswerQueryParams = {
     currentArticleId: article.id,
-    currentUserId: session?.userId,
+    currentUserId: session?.user?.id,
   }
-  const [defaultReviewAnswers] = useQuery(
-    getReviewAnswersByArticleAndUserIds,
+  const { data: defaultReviewAnswers } = trpc.review.getReviewAnswersByArticleAndUserIds.useQuery(
     reviewAnswerQueryParams
   )
   const [reviewAnswers, setReviewAnswers] = useState(defaultReviewAnswers ?? [])
@@ -47,8 +41,7 @@ export default function PopupReview(prop) {
       setReviewAnswers(defaultReviewAnswers)
     }
   }, [defaultReviewAnswers])
-  const [defaultReviewComment] = useQuery(
-    getReviewCommentByArticleAndUserIds,
+  const { data: defaultReviewComment } = trpc.review.getReviewCommentByArticleAndUserIds.useQuery(
     reviewAnswerQueryParams
   )
   const [reviewComment, setReviewComment] = useState(defaultReviewComment)
@@ -78,8 +71,8 @@ export default function PopupReview(prop) {
 
   const [showReviewRequiredError, setShowReviewRequiredError] = useState(false)
 
-  const [addReviewMutation] = useMutation(addReview)
-  const [addReviewCommentMutation] = useMutation(addReviewComment)
+  const addReviewMutation = trpc.review.addReview.useMutation()
+  const addReviewCommentMutation = trpc.review.addReviewComment.useMutation()
 
   // Thank-you badge
   const [thankYouShowing, setThankYouShowing] = useState(false)
@@ -98,12 +91,19 @@ export default function PopupReview(prop) {
     if (!reviewsAllNull) showThankYou()
     // If there's no rating given, show the error message
     if (reviewAnswers.length == 0) return setShowReviewRequiredError(true)
-    await invoke(addReviewMutation, reviewAnswers)
-    await invoke(addReviewCommentMutation, {
-      userId: session?.userId,
+    const sanitizedReviewAnswers = reviewAnswers.map((a: any) => ({
+      userId: session?.user?.id,
+      articleId: article.id,
+      questionId: a.questionId,
+      response: a.response,
+      isAnonymous: isAnonymous,
+    }))
+    await addReviewMutation.mutateAsync(sanitizedReviewAnswers)
+    if (!session?.user?.id) return
+    await addReviewCommentMutation.mutateAsync({
+      userId: session.user.id,
       articleId: article.id,
       isAnonymous: isAnonymous,
-      // When comment is blank, update it to a blank string
       comment: reviewComment?.comment ? reviewComment?.comment : "",
     })
 

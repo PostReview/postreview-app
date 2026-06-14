@@ -1,4 +1,4 @@
-import { useSession } from "@blitzjs/auth"
+import { useSession } from "next-auth/react"
 import { useRouter } from "next/router"
 import React, { useState } from "react"
 import { HeaderUserButton } from "./HeaderUserButton"
@@ -8,7 +8,7 @@ import { FaBars } from "react-icons/fa"
 
 export default function Navbar(props) {
   const { hideSearch } = props
-  const session = useSession()
+  const { data: session } = useSession()
   const router = useRouter()
   const isAtRoot = router.pathname === "/"
   const query = router.query
@@ -28,7 +28,7 @@ export default function Navbar(props) {
           <FaBars />
         </button>
         <div id="search-bar-container" className="flex flex-grow justify-center">
-          {hideSearch ? undefined : session?.userId ? (
+          {hideSearch ? undefined : session?.user?.id ? (
             <EnterDOI session={session} />
           ) : (
             (!isAtRoot || query.search) && <EnterDOI session={session} />

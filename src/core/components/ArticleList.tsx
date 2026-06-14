@@ -1,7 +1,6 @@
-import { useQuery } from "@blitzjs/rpc";
+import { trpc } from "src/utils/trpc";
 import React from "react"
 import Article from "./Article"
-import getArticlesWithReview from "src/queries/getArticlesWithReview"
 import algoliasearch from "algoliasearch"
 import { InstantSearch, SortBy, Hits, Configure } from "react-instantsearch"
 
@@ -12,7 +11,7 @@ const searchClient = algoliasearch(
 
 export default function ArticleList(props) {
   const { questionCategory } = props
-  const [defaultArticles] = useQuery(getArticlesWithReview, undefined)
+  const { data: defaultArticles } = trpc.article.getArticlesWithReview.useQuery()
   const Hit = ({ hit }) => {
     return (
       <Article

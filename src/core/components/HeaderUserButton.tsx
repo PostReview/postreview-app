@@ -1,7 +1,5 @@
 import { useRouter } from "next/router";
-import { Routes } from "@blitzjs/next";
-import { useMutation } from "@blitzjs/rpc"
-import logout from "src/auth/mutations/logout"
+import { signOut } from "next-auth/react"
 import React, { Fragment, useState } from "react"
 import { useCurrentUser } from "../hooks/useCurrentUser"
 import { Button } from "./Button"
@@ -10,7 +8,6 @@ import { AvatarIcon } from "./AvatarIcon"
 
 export const HeaderUserButton = () => {
   const currentUser = useCurrentUser()
-  const [logoutMutation] = useMutation(logout)
   const router = useRouter()
 
   const [anchorEl, setAnchorEl] = useState(null)
@@ -19,7 +16,7 @@ export const HeaderUserButton = () => {
   }
 
   const handleLogout = async () => {
-    await logoutMutation()
+    await signOut()
     handleClose()
   }
 
@@ -80,11 +77,11 @@ export const HeaderUserButton = () => {
           <button
             id="login-button"
             className="font-semibold rounded-md px-3 py-2 whitespace-nowrap flex items-center justify-center text-gray-darkest dark:text-white bg-gray-light dark:bg-gray-medium hover:bg-gray-medium dark:hover:bg-gray-darkest hover:text-white"
-            onClick={() => router.push(Routes.LoginPage())}
+            onClick={() => router.push("/login")}
           >
             Log in
           </button>
-          <Button id="sign-up-button" onClick={() => router.push(Routes.SignupPage())}>
+          <Button id="sign-up-button" onClick={() => router.push("/signup")}>
             Sign up
           </Button>
         </>

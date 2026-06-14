@@ -1,21 +1,19 @@
-import { useQuery } from "@blitzjs/rpc";
+import { trpc } from "src/utils/trpc";
 import React from "react"
-import getUsersWithReviewsByArticleId from "src/queries/getUsersWithReviewsByArticleId"
 import { Review } from "./Review"
-import getQuestionCategories from "src/queries/getQuestionCategories"
 
 export const ReviewList = (prop) => {
   const { article, ratingScaleMax, session, articleHasReview } = prop
 
-  const [usersWithReview] = useQuery(getUsersWithReviewsByArticleId, {
+  const { data: usersWithReview } = trpc.review.getUsersWithReviewsByArticleId.useQuery({
     currentArticleId: article?.id,
   })
 
-  const [questionCategories] = useQuery(getQuestionCategories, undefined)
+  const { data: questionCategories } = trpc.review.getQuestionCategories.useQuery()
 
-  const currentUserReview = usersWithReview.find((user) => user.id == session?.userId)
+  const currentUserReview = usersWithReview?.find((user) => user.id == session?.user?.id)
   const currentUserHasReview = currentUserReview?.review.length
-  const otherUserReview = usersWithReview.filter((user) => user.id != session?.userId)
+  const otherUserReview = usersWithReview?.filter((user) => user.id != session?.user?.id)
 
   return (
     <>
@@ -47,7 +45,7 @@ export const ReviewList = (prop) => {
           <h1>Reviews</h1>
         </div>
         <div id="individual-review-wrapper" className="flex flex-col items-center">
-          {otherUserReview.length ? (
+          {otherUserReview?.length ? (
             otherUserReview.map((user) => (
               <Review
                 key={user.id}

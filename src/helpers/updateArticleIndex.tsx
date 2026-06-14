@@ -1,27 +1,26 @@
 import db from "db"
 import algoliasearch from "algoliasearch"
-import getArticleScoresById from "src/queries/getArticleScoresById"
-import getUsersWithReviewsByArticleId from "src/queries/getUsersWithReviewsByArticleId"
 
 const client = algoliasearch(process.env.ALGOLIA_APP_ID!, process.env.ALGOLIA_API_ADMIN_KEY!)
 const index = client.initIndex(`${process.env.ALGOLIA_PREFIX}_articles`)
 
 export const updateArticleIndex = async (articleId) => {
-  const articleScores = await getArticleScoresById({ currentArticleId: articleId })
+  const articleScores = await db.reviewAnswers.groupBy({
+    by: ["questionId"],
+    where: { articleId },
+    _avg: { response: true },
+  })
   const totalRating = articleScores.reduce((prev, current) => {
     return prev + current._avg.response! / articleScores.length
   }, 0)
 
   const addedArticle = await db.article.findFirst({
-    where: {
-      id: articleId,
-    },
+    where: { id: articleId },
   })
 
-  const usersWithReview = await getUsersWithReviewsByArticleId({
-    currentArticleId: addedArticle?.id,
+  const ratingsCount = await db.reviewAnswers.count({
+    where: { articleId },
   })
-  const ratingsCount = usersWithReview.length
 
   await index.partialUpdateObject({
     objectID: addedArticle?.id,

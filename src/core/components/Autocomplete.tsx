@@ -24,7 +24,7 @@ export function Autocomplete({ className, ...autocompleteProps }: AutocompletePr
     const autocompleteInstance = autocomplete({
       ...autocompleteProps,
       container: autocompleteContainer.current,
-      renderer: { createElement, Fragment, render: () => {} },
+      renderer: { createElement: createElement as any, Fragment, render: () => {} } as any,
       render({ children }, root) {
         if (!panelRootRef.current || rootRef.current !== root) {
           rootRef.current = root

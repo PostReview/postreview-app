@@ -1,6 +1,6 @@
-import { useSession } from "@blitzjs/auth";
+import { useSession } from "next-auth/react";
 import { useRouter } from "next/router";
-import { invoke } from "@blitzjs/rpc";
+import { trpc } from "src/utils/trpc";
 import React, { useState } from "react"
 import {
   Box,
@@ -12,15 +12,15 @@ import {
   Menu,
   MenuItem,
 } from "@mui/material"
-import deleteReview from "src/mutations/deleteReview"
 import PopupReview from "src/core/components/PopupReview"
-import changeReviewAnonimity from "src/mutations/changeReivewAnonimity"
 import { MoreHoriz } from "@mui/icons-material"
 
 export const ArticleAction = (props) => {
   const { article, articleHasReview } = props
-  const session = useSession()
+  const { data: session } = useSession()
   const router = useRouter()
+  const { mutateAsync: deleteReviewMutation } = trpc.review.deleteReview.useMutation()
+  const { mutateAsync: changeReviewAnonimityMutation } = trpc.user.changeReviewAnonimity.useMutation()
   const [anchorEl, setAnchorEl] = useState(null)
 
   const handleClose = () => {
@@ -33,7 +33,7 @@ export const ArticleAction = (props) => {
   }
 
   const handleDeleteReview = async (currentArticleId) => {
-    await invoke(deleteReview, currentArticleId)
+    await deleteReviewMutation(currentArticleId)
     router.reload()
   }
   const [isDeleteReviewDialogOpen, setIsDeleteReviewDialogOpen] = useState(false)
@@ -57,8 +57,8 @@ export const ArticleAction = (props) => {
 
   const handleChangeAnonymous = async (article) => {
     const newAnonymity = !article.review[0].isAnonymous
-    await invoke(changeReviewAnonimity, {
-      userId: session?.userId,
+    await changeReviewAnonimityMutation({
+      userId: session!.user!.id,
       articleId: article.id,
       isAnonymous: newAnonymity,
     })

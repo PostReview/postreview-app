@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Routes } from "@blitzjs/next";
 import React from "react"
 import CookieConsent from "react-cookie-consent"
 
@@ -41,7 +40,7 @@ export const CookieConsentModal = (props) => {
         We use cookies! Some are necessary, but some are optional. Why do we use them? For analyzing
         site usage, enhancing site navigation, and improving our service. If you decline, you may
         still see some cookies, but they will be fully anonymized. See also our{" "}
-        <Link href={Routes.PrivacyPolicyPage()} className="underline hover:text-white hover:no-underline" target="_blank">
+        <Link href="/privacy-policy" className="underline hover:text-white hover:no-underline" target="_blank">
           Privacy policy
         </Link>
       </CookieConsent>
