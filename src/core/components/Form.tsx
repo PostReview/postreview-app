@@ -4,7 +4,7 @@ import { z } from "zod"
 import { validateZodSchema } from "src/core/utils/validateZodSchema"
 export { FORM_ERROR } from "final-form"
 
-export interface FormProps<S extends z.ZodType<any, any>> {
+export interface FormProps<S extends z.ZodTypeAny> {
   children?: ReactNode
   submitText?: string
   schema?: S
@@ -13,7 +13,7 @@ export interface FormProps<S extends z.ZodType<any, any>> {
   className?: string
 }
 
-export function Form<S extends z.ZodType<any, any>>({
+export function Form<S extends z.ZodTypeAny>({
   children,
   submitText,
   schema,
@@ -22,7 +22,7 @@ export function Form<S extends z.ZodType<any, any>>({
   ...props
 }: FormProps<S>) {
   return (
-    <FinalForm
+    <FinalForm<z.infer<S>>
       initialValues={initialValues}
       validate={validateZodSchema(schema)}
       onSubmit={onSubmit}
