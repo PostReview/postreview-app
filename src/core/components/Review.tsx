@@ -21,8 +21,11 @@ export const Review = (props) => {
     article,
     articleHasReview,
   } = props
-  const submittedAt = reviews[0]?.createdAt?.toISOString().split("T")[0]
-  const updatedAt = reviews[0]?.updatedAt.toISOString().split("T")[0]
+  // tRPC serializes dates to ISO strings, so accept both forms
+  const formatDate = (value?: string | Date) =>
+    value ? new Date(value).toISOString().split("T")[0] : undefined
+  const submittedAt = formatDate(reviews[0]?.createdAt)
+  const updatedAt = formatDate(reviews[0]?.updatedAt)
   const isAnonymous = reviews[0]?.isAnonymous
   const submittedBy = isAnonymous ? "Anonymous" : displayName ? displayName : `@${handle}`
   const tooltipText = (
