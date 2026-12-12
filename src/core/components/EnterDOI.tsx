@@ -52,16 +52,22 @@ export default function EnterDOI(props) {
           const matchedDOI = query?.match(/10.\d{4,9}\/[-._;()\/:A-Z0-9]+$/i)
 
           if (matchedDOI) {
+            const doi = matchedDOI[0]!
             return fetch(
               `https://api.crossref.org/works/${encodeURIComponent(
-                matchedDOI
-              )}&mailto=info@postreview.org`
+                doi
+              )}?mailto=info@postreview.org`
             )
-              .then((response) => response.json())
+              .then((response) => {
+                if (!response.ok) {
+                  throw new Error(`CrossRef lookup failed with ${response.status}`)
+                }
+                return response.json()
+              })
               .then(({ message }) => {
                 return [
                   {
-                    sourceId: "undefined",
+                    sourceId: "doi",
                     onSelect() {
                       const currentItem = cleanCrossRefItem(message)
                       handleArticleAdd(currentItem)
