@@ -7,7 +7,6 @@ import Layout from "src/core/layouts/Layout"
 import { Suspense, useEffect, useState } from "react"
 import Navbar from "src/core/components/Navbar"
 import { Formik } from "formik"
-import GoogleButton from "src/core/components/GoogleButton"
 import { Button } from "src/core/components/Button"
 import detectiveDarkMode from "public/detective-darkmode.png"
 import detectiveLightMode from "public/detective-lightmode.png"
@@ -169,9 +168,6 @@ const LoginPage = () => {
               Sign up today
             </Link>
           </div>
-
-          <div className="text-gray-darkest dark:text-white text-bold text-center my-4">or</div>
-          <GoogleButton type="log-in" data-splitbee-event="Log in" />
         </div>
       </main>
     </div>

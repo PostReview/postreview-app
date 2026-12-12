@@ -16,15 +16,12 @@ We welcome anyone who wants to contribute. That said, we ask you to follow our [
 ## How to Run the App Locally
 
 1. Clone the repository
-2. Setup the environment variables. Note that the app currently uses Google OAuth, which requires a client ID, secret, and callback URL.
+2. Setup the environment variables. Authentication is email and password based, so no OAuth credentials are needed.
 
 Ensure the `.env.local` file has required environment variables:
 
 ```
 DATABASE_URL=postgresql://<YOUR_DB_USERNAME>@localhost:5432/postreview-app
-GOOGLE_CLIENT_ID=****
-GOOGLE_CLIENT_SECRET=***
-GOOGLE_CALLBACK_URL=http://localhost:3000/api/auth/google/callback
 ALGOLIA_APP_ID
 ALGOLIA_API_SEARCH_KEY
 ALGOLIA_API_ADMIN_KEY
