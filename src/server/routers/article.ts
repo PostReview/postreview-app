@@ -1,23 +1,43 @@
 import { z } from "zod"
 import { TRPCError } from "@trpc/server"
 import { publicProcedure, protectedProcedure, router } from "src/server/trpc"
+import { enforceRateLimit } from "src/server/rateLimit"
 import db from "db"
 import algoliasearch from "algoliasearch"
-import { updateArticleIndex } from "src/helpers/updateArticleIndex"
 
 const client = algoliasearch(process.env.ALGOLIA_APP_ID!, process.env.ALGOLIA_API_ADMIN_KEY!)
 const articlesIndex = client.initIndex(`${process.env.ALGOLIA_PREFIX}_articles`)
 
+const articleAuthorSchema = z.object({
+  ORCID: z.string().max(64).optional(),
+  family: z.string().max(255),
+  given: z.string().max(255),
+})
+
 export const articleRouter = router({
+  // Public listing. Reviewer identities are intentionally omitted.
   getArticles: publicProcedure.query(async () => {
     return await db.article.findMany({
-      include: { review: { include: { question: true } } },
+      include: {
+        review: {
+          select: {
+            id: true,
+            questionId: true,
+            response: true,
+            isAnonymous: true,
+            createdAt: true,
+            updatedAt: true,
+            question: true,
+          },
+        },
+      },
     })
   }),
 
+  // Used by the client only to know whether any reviewed article exists.
   getArticlesWithReview: publicProcedure.query(async () => {
     return await db.article.findMany({
-      include: { review: { include: { question: true } } },
+      select: { id: true },
       where: { review: { some: {} } },
     })
   }),
@@ -66,46 +86,56 @@ export const articleRouter = router({
     }),
 
   addArticle: publicProcedure
-    .input(z.object({
-      title: z.string(),
-      doi: z.string(),
-      publishedYear: z.number().int(),
-      journal: z.string().optional(),
-      addedById: z.number().int().optional(),
-      authorString: z.string(),
-    }))
-    .mutation(async ({ input }) => {
-      const article = await db.article.create({ data: input })
-      const addedArticle = await db.article.findFirst({ where: { doi: input.doi } })
+    .input(
+      z.object({
+        title: z.string().trim().min(1).max(1000),
+        doi: z.string().trim().min(1).max(255),
+        publishedYear: z.number().int().min(0).max(9999),
+        journal: z.string().trim().max(255).optional(),
+        authorString: z.string().trim().max(5000),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      enforceRateLimit({
+        key: `add-article:${ctx.ip ?? "unknown"}`,
+        limit: 30,
+        windowMs: 60 * 60 * 1000,
+      })
+
+      const existing = await db.article.findUnique({ where: { doi: input.doi } })
+      if (existing) return existing
+
+      const article = await db.article.create({
+        // `addedById` is derived from the session, never trusted from the client.
+        data: { ...input, addedById: ctx.userId ?? undefined },
+      })
 
       await articlesIndex.saveObject({
-        objectID: addedArticle?.id,
-        name: addedArticle?.title,
-        doi: addedArticle?.doi,
-        authors: addedArticle?.authorString,
-        publishedYear: addedArticle?.publishedYear,
-        journal: addedArticle?.journal,
-        createdAt: addedArticle?.createdAt,
-        createdAt_timestamp: addedArticle?.createdAt.valueOf(),
-        updatedAt: addedArticle?.updatedAt,
-        updatedAt_timestamp: addedArticle?.updatedAt.valueOf(),
+        objectID: article.id,
+        name: article.title,
+        doi: article.doi,
+        authors: article.authorString,
+        publishedYear: article.publishedYear,
+        journal: article.journal,
+        createdAt: article.createdAt,
+        createdAt_timestamp: article.createdAt.valueOf(),
+        updatedAt: article.updatedAt,
+        updatedAt_timestamp: article.updatedAt.valueOf(),
       })
 
       return article
     }),
 
-  addAuthors: publicProcedure
-    .input(z.object({
-      articleId: z.string(),
-      authors: z.array(z.object({
-        ORCID: z.string().optional(),
-        family: z.string(),
-        given: z.string(),
-      })),
-    }))
+  addAuthors: protectedProcedure
+    .input(
+      z.object({
+        articleId: z.string(),
+        authors: z.array(articleAuthorSchema).min(1).max(500),
+      })
+    )
     .mutation(async ({ input }) => {
       const data = input.authors.map((author) => ({
-        orcid: author?.ORCID,
+        orcid: author.ORCID,
         familyName: author.family,
         givenName: author.given,
         articleId: input.articleId,
@@ -113,10 +143,18 @@ export const articleRouter = router({
       return await db.author.createMany({ data, skipDuplicates: true })
     }),
 
-  deleteArticle: protectedProcedure
-    .input(z.string())
-    .mutation(async ({ input: id, ctx }) => {
-      if (!ctx.userId) throw new TRPCError({ code: "UNAUTHORIZED" })
-      return await db.article.delete({ where: { id } })
-    }),
+  deleteArticle: protectedProcedure.input(z.string()).mutation(async ({ input: id, ctx }) => {
+    const article = await db.article.findUnique({ where: { id } })
+    if (!article) throw new TRPCError({ code: "NOT_FOUND" })
+
+    const isOwner = article.addedById !== null && article.addedById === ctx.userId
+    const isAdmin = ctx.session.user.role === "ADMIN"
+    if (!isOwner && !isAdmin) {
+      throw new TRPCError({ code: "FORBIDDEN" })
+    }
+
+    const deleted = await db.article.delete({ where: { id } })
+    await articlesIndex.deleteObject(id)
+    return deleted
+  }),
 })

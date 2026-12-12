@@ -1,11 +1,23 @@
 import { z } from "zod"
-import { TRPCError } from "@trpc/server"
 import { publicProcedure, protectedProcedure, router } from "src/server/trpc"
 import db from "db"
 import algoliasearch from "algoliasearch"
 
 const client = algoliasearch(process.env.ALGOLIA_APP_ID!, process.env.ALGOLIA_API_ADMIN_KEY!)
 const usersIndex = client.initIndex(`${process.env.ALGOLIA_PREFIX}_users`)
+
+const handleSchema = z
+  .string()
+  .trim()
+  .min(2)
+  .max(40)
+  .regex(/^[a-zA-Z0-9._-]+$/, "Handle can only contain letters, numbers, dots, underscores, and hyphens")
+
+const displayNameSchema = z.string().trim().max(80)
+const aboutMeSchema = z.string().max(150)
+const pronounSchema = z.string().trim().max(40)
+const websiteSchema = z.string().trim().max(2048)
+const avatarSchema = z.string().trim().max(2048)
 
 export const userRouter = router({
   getCurrentUser: protectedProcedure.query(async ({ ctx }) => {
@@ -29,9 +41,15 @@ export const userRouter = router({
   }),
 
   getUserInfo: publicProcedure
-    .input(z.object({ userId: z.number().optional(), userHandle: z.string().optional() }))
+    .input(
+      z.object({
+        userId: z.number().int().positive().optional(),
+        userHandle: z.string().trim().max(100).optional(),
+      })
+    )
     .query(async ({ input }) => {
       const { userId, userHandle } = input
+      if (!userId && !userHandle) return null
       return await db.user.findFirst({
         where: userId ? { id: userId } : { handle: userHandle },
         select: {
@@ -47,78 +65,87 @@ export const userRouter = router({
     }),
 
   changeAvatar: protectedProcedure
-    .input(z.object({ id: z.number(), avatar: z.string() }))
+    .input(z.object({ avatar: avatarSchema }))
     .mutation(async ({ input, ctx }) => {
-      if (!ctx.userId) throw new TRPCError({ code: "UNAUTHORIZED" })
-      const result = await db.user.update({ where: { id: input.id }, data: { icon: input.avatar } })
-      await usersIndex.partialUpdateObject({ objectID: input.id, icon: input.avatar })
+      const result = await db.user.update({
+        where: { id: ctx.userId },
+        data: { icon: input.avatar },
+      })
+      await usersIndex.partialUpdateObject({ objectID: ctx.userId, icon: input.avatar })
       return result
     }),
 
   changeDisplayName: protectedProcedure
-    .input(z.object({ id: z.number(), displayName: z.string() }))
+    .input(z.object({ displayName: displayNameSchema }))
     .mutation(async ({ input, ctx }) => {
-      if (!ctx.userId) throw new TRPCError({ code: "UNAUTHORIZED" })
-      return await db.user.update({ where: { id: input.id }, data: { displayName: input.displayName } })
+      return await db.user.update({
+        where: { id: ctx.userId },
+        data: { displayName: input.displayName },
+      })
     }),
 
   changeEmail: protectedProcedure
-    .input(z.object({ id: z.number(), email: z.string() }))
+    .input(z.object({ email: z.string().trim().toLowerCase().email() }))
     .mutation(async ({ input, ctx }) => {
-      if (!ctx.userId) throw new TRPCError({ code: "UNAUTHORIZED" })
-      return await db.user.update({ where: { id: input.id }, data: { email: input.email } })
+      const result = await db.user.update({
+        where: { id: ctx.userId },
+        data: { email: input.email, emailIsVerified: false },
+      })
+      // Any outstanding verification links were sent to the old address.
+      await db.token.deleteMany({ where: { userId: ctx.userId, type: "VERIFY_EMAIL" } })
+      return result
     }),
 
   changeUserHandle: protectedProcedure
-    .input(z.object({ id: z.number(), handle: z.string() }))
+    .input(z.object({ handle: handleSchema }))
     .mutation(async ({ input, ctx }) => {
-      if (!ctx.userId) throw new TRPCError({ code: "UNAUTHORIZED" })
-      return await db.user.update({ where: { id: input.id }, data: { handle: input.handle } })
+      return await db.user.update({
+        where: { id: ctx.userId },
+        data: { handle: input.handle },
+      })
     }),
 
   changeUserInfo: protectedProcedure
-    .input(z.object({
-      id: z.number(),
-      handle: z.string(),
-      displayName: z.string().optional().nullable(),
-      pronoun: z.string().optional().nullable(),
-      aboutMe: z.string().optional().nullable(),
-      website: z.string().optional().nullable(),
-      icon: z.string().optional().nullable(),
-      isOnboarded: z.boolean().optional(),
-    }))
+    .input(
+      z.object({
+        handle: handleSchema,
+        displayName: displayNameSchema.optional().nullable(),
+        pronoun: pronounSchema.optional().nullable(),
+        aboutMe: aboutMeSchema.optional().nullable(),
+        website: websiteSchema.optional().nullable(),
+        icon: avatarSchema.optional().nullable(),
+        isOnboarded: z.boolean().optional(),
+      })
+    )
     .mutation(async ({ input, ctx }) => {
-      if (!ctx.userId) throw new TRPCError({ code: "UNAUTHORIZED" })
-      const { id, ...otherData } = input
-
-      const result = await db.user.update({ where: { id }, data: { ...otherData } })
-      await usersIndex.partialUpdateObject({ objectID: id, ...otherData, updatedAt_timestamp: Date.now() })
+      const result = await db.user.update({ where: { id: ctx.userId }, data: { ...input } })
+      await usersIndex.partialUpdateObject({
+        objectID: ctx.userId,
+        ...input,
+        updatedAt_timestamp: Date.now(),
+      })
       return result
     }),
 
   changeReviewAnonimity: protectedProcedure
-    .input(z.object({ userId: z.number(), articleId: z.string(), isAnonymous: z.boolean() }))
+    .input(z.object({ articleId: z.string(), isAnonymous: z.boolean() }))
     .mutation(async ({ input, ctx }) => {
-      if (!ctx.userId) throw new TRPCError({ code: "UNAUTHORIZED" })
       const [review] = await db.$transaction([
         db.reviewAnswers.updateMany({
-          where: { articleId: input.articleId, userId: input.userId },
+          where: { articleId: input.articleId, userId: ctx.userId },
           data: { isAnonymous: input.isAnonymous },
         }),
         db.reviewComments.updateMany({
-          where: { articleId: input.articleId, userId: input.userId },
+          where: { articleId: input.articleId, userId: ctx.userId },
           data: { isAnonymous: input.isAnonymous },
         }),
       ])
       return review
     }),
 
-  deleteUser: protectedProcedure
-    .input(z.number())
-    .mutation(async ({ input: currentUserId, ctx }) => {
-      if (!ctx.userId) throw new TRPCError({ code: "UNAUTHORIZED" })
-      const result = await db.user.delete({ where: { id: currentUserId } })
-      await usersIndex.deleteObject(String(currentUserId))
-      return result
-    }),
+  deleteUser: protectedProcedure.mutation(async ({ ctx }) => {
+    const result = await db.user.delete({ where: { id: ctx.userId } })
+    await usersIndex.deleteObject(String(ctx.userId))
+    return result
+  }),
 })

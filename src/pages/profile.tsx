@@ -48,7 +48,7 @@ const Profile = () => {
   const [isDeactivateAccountDialogOpen, setIsDeactivateAccountDialogOpen] = useState(false)
   const handleDeleteUser = async () => {
     if (!currentUser?.id) return
-    await deleteUserMutation(currentUser.id)
+    await deleteUserMutation()
     await signOut()
     router.push("/")
   }

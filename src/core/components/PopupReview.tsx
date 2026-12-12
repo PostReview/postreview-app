@@ -29,10 +29,10 @@ export default function PopupReview(prop) {
   const { data: reviewQuestions } = trpc.review.getReviewQuestions.useQuery()
   const reviewAnswerQueryParams = {
     currentArticleId: article.id,
-    currentUserId: session?.user?.id,
   }
   const { data: defaultReviewAnswers } = trpc.review.getReviewAnswersByArticleAndUserIds.useQuery(
-    reviewAnswerQueryParams
+    reviewAnswerQueryParams,
+    { enabled: !!session?.user?.id }
   )
   const [reviewAnswers, setReviewAnswers] = useState(defaultReviewAnswers ?? [])
 
@@ -42,7 +42,8 @@ export default function PopupReview(prop) {
     }
   }, [defaultReviewAnswers])
   const { data: defaultReviewComment } = trpc.review.getReviewCommentByArticleAndUserIds.useQuery(
-    reviewAnswerQueryParams
+    reviewAnswerQueryParams,
+    { enabled: !!session?.user?.id }
   )
   const [reviewComment, setReviewComment] = useState(defaultReviewComment)
 
@@ -104,7 +105,6 @@ export default function PopupReview(prop) {
     // If there's no rating given, show the error message
     if (reviewAnswers.length == 0) return setShowReviewRequiredError(true)
     const sanitizedReviewAnswers = reviewAnswers.map((a: any) => ({
-      userId: session?.user?.id,
       articleId: article.id,
       questionId: a.questionId,
       response: a.response,
@@ -113,7 +113,6 @@ export default function PopupReview(prop) {
     await addReviewMutation.mutateAsync(sanitizedReviewAnswers)
     if (!session?.user?.id) return
     await addReviewCommentMutation.mutateAsync({
-      userId: session.user.id,
       articleId: article.id,
       isAnonymous: isAnonymous,
       comment: reviewComment?.comment ? reviewComment?.comment : "",

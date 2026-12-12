@@ -1,10 +1,16 @@
 import { z } from "zod"
 
 const password = z.string().min(10).max(100)
+const handle = z
+  .string()
+  .trim()
+  .min(2, "Handle must be at least 2 characters")
+  .max(40, "Handle must be at most 40 characters")
+  .regex(/^[a-zA-Z0-9._-]+$/, "Handle can only contain letters, numbers, dots, underscores, and hyphens")
 
 export const Signup = z.object({
   email: z.string().email(),
-  handle: z.string(),
+  handle,
   password,
 })
 

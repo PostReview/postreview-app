@@ -1,6 +1,7 @@
 import algoliasearch from "algoliasearch"
 
-// Initialize Algolia
+// Server-only helper: uses the Algolia admin key and must never be imported
+// from client code.
 const client = algoliasearch(process.env.ALGOLIA_APP_ID!, process.env.ALGOLIA_API_ADMIN_KEY!)
 const index = client.initIndex(`${process.env.ALGOLIA_PREFIX}_articles`)
 const algoliaPrefix = process.env.ALGOLIA_PREFIX

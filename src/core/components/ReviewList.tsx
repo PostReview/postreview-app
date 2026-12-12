@@ -46,9 +46,9 @@ export const ReviewList = (prop) => {
         </div>
         <div id="individual-review-wrapper" className="flex flex-col items-center">
           {otherUserReview?.length ? (
-            otherUserReview.map((user) => (
+            otherUserReview.map((user, index) => (
               <Review
-                key={user.id}
+                key={user.review[0]?.id ?? index}
                 displayName={user.displayName}
                 handle={user.handle}
                 reviews={user.review}

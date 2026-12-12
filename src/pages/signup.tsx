@@ -85,38 +85,45 @@ const SignupPage = () => {
           <Formik
             initialValues={{ email: "", password: "", handle: "", terms: false, coc: false }}
             validate={(values) => {
-              const existingUser = utils.user.getUserInfo.fetch({ userHandle: values.handle })
-              return existingUser.then((foundUser) => {
-                const errors = {} as any
-                if (!values.email) {
-                  errors.email = "Required"
-                } else if (!/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(values.email)) {
-                  errors.email = "Invalid email address"
-                }
+              const errors = {} as any
+              if (!values.email) {
+                errors.email = "Required"
+              } else if (!/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(values.email)) {
+                errors.email = "Invalid email address"
+              }
 
-                if (!values.handle) {
-                  errors.handle = "Required"
-                } else if (foundUser) {
-                  errors.handle = "Not available"
-                }
+              const handleIsValid = /^[a-zA-Z0-9._-]{2,40}$/.test(values.handle)
+              if (!values.handle) {
+                errors.handle = "Required"
+              } else if (!handleIsValid) {
+                errors.handle =
+                  "2-40 characters; letters, numbers, dots, underscores, and hyphens only"
+              }
 
-                if (!values.password) {
-                  errors.password = "Required"
-                } else if (values.password.length < 10) {
-                  errors.password = "Password should be 10 or more characters"
-                }
+              if (!values.password) {
+                errors.password = "Required"
+              } else if (values.password.length < 10) {
+                errors.password = "Password should be 10 or more characters"
+              }
 
-                if (!values.terms) {
-                  errors.terms =
-                    "Please read our Terms of Use and Privacy Policy and click to agree"
-                }
+              if (!values.terms) {
+                errors.terms =
+                  "Please read our Terms of Use and Privacy Policy and click to agree"
+              }
 
-                if (!values.coc) {
-                  errors.coc = "Please read our CoC and click to agree"
-                }
+              if (!values.coc) {
+                errors.coc = "Please read our CoC and click to agree"
+              }
 
-                return errors
-              });
+              // Only query for handle availability once the handle is valid.
+              if (!handleIsValid) return errors
+              return utils.user.getUserInfo
+                .fetch({ userHandle: values.handle })
+                .then((foundUser) => {
+                  if (foundUser) errors.handle = "Not available"
+                  return errors
+                })
+                .catch(() => errors)
             }}
             onSubmit={(values, { setSubmitting }) => {
               signupMutation(values).catch(() => setShowError(true))
