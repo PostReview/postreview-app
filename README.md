@@ -15,6 +15,8 @@ We welcome anyone who wants to contribute. That said, we ask you to follow our [
 
 ## How to Run the App Locally
 
+Prerequisites: Node.js 24 (see `.nvmrc`).
+
 1. Clone the repository
 2. Setup the environment variables. Authentication is email and password based, so no OAuth credentials are needed.
 
