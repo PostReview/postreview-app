@@ -33,6 +33,8 @@ const TeamPage = () => {
               className="hover:animate-pulse hover:cursor-pointer"
               width={200}
               height={200}
+              sizes="200px"
+              placeholder="blur"
             />
             <h3 className="text-2xl font-bold">Anton Lebed, PhD</h3>
             <h3 className="font-semibold">Co-Founder</h3>
@@ -53,6 +55,8 @@ const TeamPage = () => {
               className="hover:animate-pulse hover:cursor-pointer"
               width={200}
               height={200}
+              sizes="200px"
+              placeholder="blur"
             />
             <h3 className="text-2xl font-bold">Naoyuki (Nami) Sunami, PhD</h3>
             <h3 className="font-semibold">Co-Founder</h3>
@@ -73,6 +77,8 @@ const TeamPage = () => {
               className="hover:animate-pulse hover:cursor-pointer"
               width={200}
               height={200}
+              sizes="200px"
+              placeholder="blur"
             />
             <h3 className="text-2xl font-bold">Jazelle Maira R. Carillo</h3>
             <h3 className="font-semibold">Lead Designer</h3>
@@ -97,6 +103,8 @@ const TeamPage = () => {
             className="hover:animate-pulse hover:cursor-pointer"
             width={200}
             height={200}
+            sizes="200px"
+            placeholder="blur"
           />
           <h3 className="text-2xl font-bold">Chris Hartgerink, PhD</h3>
           <h3 className="font-semibold">PostReview Mentor</h3>

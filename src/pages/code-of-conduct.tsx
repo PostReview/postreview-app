@@ -106,6 +106,8 @@ const CodeOfConductPage = () => {
             alt="A picture of two peoples' hands holding a balanced scale together"
             width={200}
             height={200}
+            sizes="200px"
+            placeholder="blur"
           />
         </div>
         <div id="our-pledge-header" className="flex flex-col justify-start">

@@ -56,6 +56,7 @@ const PublicProfileDetails = () => {
                       alt="A silhouette of a bear sleeping"
                       width={140}
                       height={120}
+                      sizes="140px"
                     />
                   </div>
                   <span className="font-semibold">It is very quiet in here.</span>

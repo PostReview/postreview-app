@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { AvatarIcon } from "./AvatarIcon"
 
 const SearchResultUser = ({ item, components }) => {

@@ -1,13 +1,13 @@
-import Image from "next/image";
 import { trpc } from "src/utils/trpc";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/router";
 import Layout from "src/core/layouts/Layout"
-import { Suspense, useEffect, useState } from "react"
+import { useEffect } from "react"
 import Navbar from "src/core/components/Navbar"
 import { Formik } from "formik"
 import forgotPictureDarkMode from "public/forgot-picture-darkmode.png"
 import forgotPictureLightMode from "public/forgot-picture-lightmode.png"
+import { ThemedImage } from "src/core/components/ThemedImage"
 
 const ForgotPasswordPage = () => {
   const { data: session, status } = useSession()
@@ -21,22 +21,18 @@ const ForgotPasswordPage = () => {
 
   const { mutateAsync: forgotPasswordMutation, isSuccess } = trpc.auth.forgotPassword.useMutation()
 
-  // handle darkmode
-  const [isDark, setIsDark] = useState(false)
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)")
-    setIsDark(mediaQuery.matches)
-  }, [])
-
   return (
     <div className="flex flex-col min-h-screen bg-white dark:bg-gray-darkest">
       <Navbar hideSearch={true} />
       <main className="flex-grow flex flex-col items-center justify-start">
         <div className="contrast-100 mt-6 h-48 w-full flex justify-center">
-          <Image
-            src={isDark ? forgotPictureDarkMode : forgotPictureLightMode}
+          <ThemedImage
+            light={forgotPictureLightMode}
+            dark={forgotPictureDarkMode}
             alt="A bust image of a person with three question marks on top of their head instead of hair"
             width={160}
+            sizes="160px"
+            priority
           />
         </div>
         <h1 className="text-3xl text-center font-bold my-2 text-gray-darkest dark:text-white">

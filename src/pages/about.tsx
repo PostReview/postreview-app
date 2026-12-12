@@ -48,6 +48,8 @@ const About = () => {
                 src={twoScientistsPhoto}
                 alt="A picture of two men thinking with their backs together"
                 className="brightness-110"
+                sizes="(max-width: 704px) calc(100vw - 96px), 602px"
+                placeholder="blur"
               />
               <h3 className="absolute mt-60 sm:mt-96 text-6xl sm:text-7xl font-bold text-green">
                 It should be
@@ -92,6 +94,8 @@ const About = () => {
                 src={peopleAroundTheWorld}
                 alt="An image of a globe as a puzzle with a unique person in each puzzle piece"
                 className="contrast-150 hover:cursor-pointer hover:animate-[pulse_6s_infinite]"
+                sizes="(max-width: 704px) calc(100vw - 80px), 656px"
+                placeholder="blur"
               />
             </div>
             <div className="p-6 mt-10 text-2xl bg-green">
@@ -136,6 +140,8 @@ const About = () => {
                 src={logoWithNameDarkMode}
                 alt="A picture of magnifying glass with the platform name"
                 className="brightness-150"
+                sizes="(max-width: 640px) calc(100vw - 96px), 544px"
+                placeholder="blur"
               />
             </div>
             <button

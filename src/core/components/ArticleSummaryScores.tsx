@@ -25,7 +25,12 @@ export const ArticleSummaryScores = (props) => {
         // When the article does not have a review, render the sad face
         <div id="no-rating" className="flex flex-col items-center">
           <div className="mt-16 w-56">
-            <Image src={sadFace} alt="A picture of a sad face with a single teardrop" />
+            <Image
+              src={sadFace}
+              alt="A picture of a sad face with a single teardrop"
+              sizes="224px"
+              priority
+            />
           </div>
           <div
             id="call-to-action"

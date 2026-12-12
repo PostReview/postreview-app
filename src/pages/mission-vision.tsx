@@ -35,6 +35,8 @@ const MissionVisionPage = () => {
                 className="hover:animate-pulse hover:cursor-pointer"
                 width={160}
                 height={160}
+                sizes="160px"
+                placeholder="blur"
               />
               <p className="mt-2 mx-2 text-xl">
                 Make use of the power of transparency for creating a fair and accurate consensus in
@@ -51,6 +53,8 @@ const MissionVisionPage = () => {
                 className="hover:animate-pulse hover:cursor-pointer"
                 width={240}
                 height={160}
+                sizes="240px"
+                placeholder="blur"
               />
               <p className="mt-2 mx-2 text-xl">
                 Amplify the voices of underrepresented groups and identities in research.
@@ -66,6 +70,8 @@ const MissionVisionPage = () => {
                 className="hover:animate-pulse hover:cursor-pointer"
                 width={160}
                 height={160}
+                sizes="160px"
+                placeholder="blur"
               />
               <p className="mt-2 mx-2 text-xl">Increase accountability in research.</p>
             </div>
