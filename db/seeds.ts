@@ -1,8 +1,8 @@
-import createReplica from "app/core/createReplica"
+import createReplica from "../src/core/createReplica"
 import db from "./index"
 
 /*
- * This seed function is executed when you run `blitz db seed`.
+ * This seed function is executed when you run `prisma db seed`.
  *
  * Probably you want to use a library like https://chancejs.com
  * or https://github.com/Marak/Faker.js to easily generate

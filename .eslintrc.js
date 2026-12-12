@@ -1,3 +1,5 @@
 module.exports = {
-  extends: ["blitz"],
+  root: true,
+  extends: ["next", "next/core-web-vitals"],
+  rules: {},
 }
