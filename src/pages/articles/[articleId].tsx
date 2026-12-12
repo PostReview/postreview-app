@@ -47,7 +47,6 @@ const ArticleDetails = (props) => {
 
   const { data: session } = useSession()
   const { data: defaultUserHasReview } = trpc.review.hasUserSubmittedReview.useQuery({
-    userId: session?.user?.id ?? null,
     articleId: articleId,
   })
   const [userHasReview, setUserHasReview] = useState(defaultUserHasReview)

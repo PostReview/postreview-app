@@ -14,7 +14,6 @@ const searchClient = algoliasearch(
 )
 
 export default function EnterDOI(props) {
-  const { session } = props
   const router = useRouter()
   const addArticleMutation = trpc.article.addArticle.useMutation()
   const utils = trpc.useUtils()
@@ -27,7 +26,6 @@ export default function EnterDOI(props) {
 
     // If the article is new, push to our database
     const addedArticle = await addArticleMutation.mutateAsync({
-      addedById: session?.user?.id || undefined,
       authorString: newArticle.authors,
       ...newArticle,
     })

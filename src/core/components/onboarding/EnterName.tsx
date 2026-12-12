@@ -40,7 +40,7 @@ export const EnterName = (props) => {
         }}
         onSubmit={(values) => {
           setCurrentUser({ ...currentUser!, ...values })
-          changeUserInfoMutation({ id: currentUser.id, ...currentUser, ...values })
+          changeUserInfoMutation({ ...currentUser, ...values })
         }}
       >
         <Form className="flex flex-col text-xl bg-black text-white px-4">

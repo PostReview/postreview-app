@@ -119,32 +119,37 @@ export const ProfileEditDialog = (props) => {
               onSubmit={async (values) => {
                 if (!userInfo) return
                 setUserInfo({ id: userInfo.id, icon: icon, ...values })
-                changeUserinfoMutation.mutate({ id: userInfo.id, ...values, icon: icon })
+                changeUserinfoMutation.mutate({ ...values, icon: icon })
                 setOpen(false)
                 // Reload the page to reflect the change on the user avatar in the nav bar
                 // (TODO: Make the icon change reactive in the nav bar)
                 window.location.reload()
               }}
               validate={(values) => {
-                const existingUser = utils.user.getUserInfo.fetch({ userHandle: values.handle })
-                return existingUser.then((foundUser) => {
-                  const errors = {} as any
+                const errors = {} as any
+                const handleIsValid = /^[a-zA-Z0-9._-]{2,40}$/.test(values.handle)
 
-                  if (!values.handle) {
-                    errors.handle = "Required"
-                  } else if (/\s/g.test(values.handle)) {
-                    errors.handle = "Cannot contain a space"
-                  } else if (/[`!@#$%^&*()+\-=\[\]{};':"\\|,.<>\/?~]/.test(values.handle)) {
-                    errors.handle = "Cannot use a symbol"
-                  } else if (foundUser) {
-                    if (values.handle !== userInfo?.handle) errors.handle = "Already taken"
-                  }
-                  if (values.aboutMe.length > aboutMeCharLimit) {
-                    errors.aboutMe = `Must be less than ${aboutMeCharLimit} characters`
-                  }
+                if (!values.handle) {
+                  errors.handle = "Required"
+                } else if (!handleIsValid) {
+                  errors.handle =
+                    "2-40 characters; letters, numbers, dots, underscores, and hyphens only"
+                }
+                if (values.aboutMe.length > aboutMeCharLimit) {
+                  errors.aboutMe = `Must be less than ${aboutMeCharLimit} characters`
+                }
 
-                  return errors
-                });
+                // Only query for handle availability once the handle is valid.
+                if (!handleIsValid) return errors
+                return utils.user.getUserInfo
+                  .fetch({ userHandle: values.handle })
+                  .then((foundUser) => {
+                    if (foundUser && values.handle !== userInfo?.handle) {
+                      errors.handle = "Already taken"
+                    }
+                    return errors
+                  })
+                  .catch(() => errors)
               }}
             >
               <Form className="flex flex-col text-xl mt-8">

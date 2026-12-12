@@ -58,7 +58,6 @@ export const ArticleAction = (props) => {
   const handleChangeAnonymous = async (article) => {
     const newAnonymity = !article.review[0].isAnonymous
     await changeReviewAnonimityMutation({
-      userId: session!.user!.id,
       articleId: article.id,
       isAnonymous: newAnonymity,
     })
