@@ -8,10 +8,6 @@ import db from "db"
 import { getAppOrigin } from "src/server/appOrigin"
 import sendEmailWithTemplate from "mailers/sendEmailWithTemplate"
 import { forgotPasswordMailer } from "mailers/forgotPasswordMailer"
-import algoliasearch from "algoliasearch"
-
-const client = algoliasearch(process.env.ALGOLIA_APP_ID!, process.env.ALGOLIA_API_ADMIN_KEY!)
-const usersIndex = client.initIndex(`${process.env.ALGOLIA_PREFIX}_users`)
 
 const passwordSchema = z.string().min(10).max(100)
 const handleSchema = z
@@ -120,16 +116,6 @@ export const authRouter = router({
           support_url: "info@postreview.org",
           year: datetime.getFullYear(),
         },
-      })
-
-      await usersIndex.saveObject({
-        objectID: user.id,
-        handle: user.handle,
-        displayName: user.displayName,
-        pronoun: user.pronoun,
-        icon: user.icon,
-        createdAt: user.createdAt,
-        updatedAt: user.updatedAt,
       })
 
       return user
@@ -249,7 +235,6 @@ export const authRouter = router({
           type: VERIFY_EMAIL_TOKEN_TYPE,
           userId: input.userId,
         },
-        include: { user: true },
       })
 
       if (!token) return false
@@ -263,13 +248,6 @@ export const authRouter = router({
         db.user.update({ where: { id: token.userId }, data: { emailIsVerified: true } }),
         db.token.delete({ where: { id: token.id } }),
       ])
-
-      await usersIndex.saveObject({
-        objectID: token.user.id,
-        name: token.user.handle,
-        displayName: token.user.displayName,
-        icon: token.user.icon,
-      })
 
       return true
     }),

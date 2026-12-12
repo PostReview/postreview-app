@@ -29,6 +29,7 @@
     ]
   },
   "dependencies": {
+    "@algolia/autocomplete-core": "1.5.3",
     "@algolia/autocomplete-js": "1.5.3",
     "@algolia/autocomplete-theme-classic": "1.5.3",
     "@emotion/react": "11.4.1",
@@ -43,7 +44,6 @@
     "@trpc/react-query": "11.13.0",
     "@trpc/server": "11.13.0",
     "@uploadcare/react-widget": "2.1.5",
-    "algoliasearch": "4.12.2",
     "final-form": "4.20.2",
     "formik": "2.4.9",
     "nanoid": "3.3.20",
@@ -56,9 +56,6 @@
     "react-dom": "18.3.1",
     "react-final-form": "6.5.3",
     "react-icons": "4.4.0",
-    "react-instantsearch": "^7.0.0",
-    "react-instantsearch-core": "^7.0.0",
-    "react-instantsearch-router-nextjs": "^7.0.0",
     "secure-password": "4.0.0",
     "ts-node": "10.4.0",
     "tslib": "2.3.1",

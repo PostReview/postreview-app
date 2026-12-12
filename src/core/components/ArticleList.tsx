@@ -1,93 +1,52 @@
-import React from "react"
+import React, { useState } from "react"
+import { trpc } from "src/utils/trpc"
 import Article from "./Article"
-import algoliasearch from "algoliasearch"
-import { InstantSearch, SortBy, Hits, Configure } from "react-instantsearch"
 
-const searchClient = algoliasearch(
-  process.env.ALGOLIA_APP_ID as string,
-  process.env.ALGOLIA_API_SEARCH_KEY as string
-)
+const SORT_OPTIONS = [
+  { value: "reviews", label: "Number of reviews" },
+  { value: "score", label: "Review score" },
+  { value: "date", label: "Date added" },
+] as const
+
+type SortOption = (typeof SORT_OPTIONS)[number]["value"]
 
 export default function ArticleList(props) {
   const { questionCategory } = props
-  const Hit = ({ hit }) => {
-    return (
-      <Article
-        key={hit.objectID}
-        id={hit.objectID}
-        authorString={hit.authors}
-        doi={hit.doi}
-        title={hit.name}
-        publishedYear={hit.publishedYear}
-        ratingTotal={hit.ratingTotal}
-        ratingRQ={hit.ratingRQ}
-        ratingDesign={hit.ratingDesign}
-        ratingFindings={hit.ratingFindings}
-        ratingInterpretation={hit.ratingInterpretation}
-        ratingSignificance={hit.ratingSignificance}
-        ratingsCount={hit.ratingsCount}
-        questionCategory={questionCategory}
-      />
-    )
-  }
+  const [sort, setSort] = useState<SortOption>("reviews")
 
-  // Determine Algolia suffixes
-  var ratingSuffix
-  switch (questionCategory) {
-    case "Overall":
-      ratingSuffix = "ratingTotal"
-      break
-    case "Research Question":
-      ratingSuffix = "ratingRQ"
-      break
-    case "Design":
-      ratingSuffix = "ratingDesign"
-      break
-    case "Findings":
-      ratingSuffix = "ratingFindings"
-      break
-    case "Interpretation":
-      ratingSuffix = "ratingInterpretation"
-      break
-    case "Significance":
-      ratingSuffix = "ratingSignificance"
-      break
-  }
+  const { data: articles, isLoading } = trpc.search.getRankedArticles.useQuery({
+    category: questionCategory,
+    sort,
+  })
 
-  const targetScores = [
-    { label: "Review score", suffix: ratingSuffix },
-    { label: "Date added", suffix: "dateAdded" },
-  ]
-
-  const defaultSortItem = [
-    { label: "Number of reviews", value: `${process.env.ALGOLIA_PREFIX}_articles` },
-  ]
-  const sortItems = defaultSortItem.concat(
-    targetScores.map((target) => {
-      return {
-        label: target.label,
-        value: `${process.env.ALGOLIA_PREFIX}_articles_${target.suffix}`,
-      }
-    })
-  )
   return (
     <div className="">
-      <InstantSearch
-        indexName={`${process.env.ALGOLIA_PREFIX}_articles`}
-        searchClient={searchClient}
-      >
-        <Configure filters="ratingsCount > 0"></Configure>
-
-        <div className="">
-          <div>
-            <div className="flex flex-row mt-8 ml-4">
-              <span className="mx-2 text-gray-medium">Sort by</span>
-              <SortBy items={sortItems} />
-            </div>
-            <Hits hitComponent={Hit} />
-          </div>
-        </div>
-      </InstantSearch>
+      <div className="mt-8 ml-4 flex flex-row">
+        <span className="mx-2 text-gray-medium">Sort by</span>
+        <select
+          aria-label="Sort articles"
+          className="bg-transparent text-white outline-none"
+          value={sort}
+          onChange={(event) => setSort(event.target.value as SortOption)}
+        >
+          {SORT_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div>
+        {isLoading ? (
+          <div className="mx-6 my-2 text-gray-medium">Loading articles…</div>
+        ) : articles && articles.length > 0 ? (
+          articles.map((article) => (
+            <Article key={article.id} {...article} questionCategory={questionCategory} />
+          ))
+        ) : (
+          <div className="mx-6 my-2 text-gray-medium">No reviews yet.</div>
+        )}
+      </div>
     </div>
   )
 }
