@@ -3,6 +3,9 @@ import { FaBarcode, FaCrown } from "react-icons/fa"
 
 export const ArticleMetadata = (props) => {
   const { article, bold = "font-bold", textBlack = false } = props
+
+  if (!article) return null
+
   return (
     <>
       <div

@@ -10,6 +10,8 @@ export const MyReviewsTable = (props) => {
   const { articleWithReview, currentUser, publicProfile } = props
   const { data: questionCategories } = trpc.review.getQuestionCategories.useQuery()
 
+  if (!articleWithReview) return null
+
   return (
     <>
       {articleWithReview.map((article) => {

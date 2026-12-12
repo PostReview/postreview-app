@@ -15,6 +15,8 @@ export const EnterName = (props) => {
     }
   }
 
+  if (!currentUser) return null
+
   return (
     <div id="enter-name-container" className="pb-20">
       <div id="title-container" className="flex flex-row items-center">

@@ -14,7 +14,9 @@ export const UploadYourPhoto = (props) => {
   const widgetApi = useRef<any>()
 
   // Track avatar icon
-  const [icon, setIcon] = useState(currentUser.icon)
+  const [icon, setIcon] = useState(currentUser?.icon)
+
+  if (!currentUser) return null
 
   // Handle the save button
   const handleSave = () => {

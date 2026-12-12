@@ -46,7 +46,7 @@ export const ProfileEditDialog = (props) => {
   const changeAvatarMutation = trpc.user.changeAvatar.useMutation()
 
   // Track the avatar icon URL
-  const [icon, setIcon] = useState(userInfo.icon)
+  const [icon, setIcon] = useState(userInfo?.icon)
 
   return (
     <Dialog open={open} onClose={() => handleCancel()} sx={{ background: "black" }} fullScreen>
@@ -95,6 +95,7 @@ export const ProfileEditDialog = (props) => {
                   tabs="file url"
                   onChange={async (info) => {
                     try {
+                      if (!userInfo) return
                       setUserInfo({ id: userInfo.id, icon: icon, ...userInfo })
                       setIcon(info.cdnUrl)
                     } catch (err) {
@@ -116,6 +117,7 @@ export const ProfileEditDialog = (props) => {
                 website: userInfo?.website || "",
               }}
               onSubmit={async (values) => {
+                if (!userInfo) return
                 setUserInfo({ id: userInfo.id, icon: icon, ...values })
                 changeUserinfoMutation.mutate({ id: userInfo.id, ...values, icon: icon })
                 setOpen(false)
@@ -135,7 +137,7 @@ export const ProfileEditDialog = (props) => {
                   } else if (/[`!@#$%^&*()+\-=\[\]{};':"\\|,.<>\/?~]/.test(values.handle)) {
                     errors.handle = "Cannot use a symbol"
                   } else if (foundUser) {
-                    if (values.handle !== userInfo.handle) errors.handle = "Already taken"
+                    if (values.handle !== userInfo?.handle) errors.handle = "Already taken"
                   }
                   if (values.aboutMe.length > aboutMeCharLimit) {
                     errors.aboutMe = `Must be less than ${aboutMeCharLimit} characters`

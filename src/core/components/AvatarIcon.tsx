@@ -3,6 +3,9 @@ import { Avatar } from "@mui/material"
 
 export const AvatarIcon = (props) => {
   const { currentUser, height, width } = props
+
+  if (!currentUser) return null
+
   return (
     <Avatar
       alt={currentUser.handle}
