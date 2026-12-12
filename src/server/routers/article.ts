@@ -34,14 +34,6 @@ export const articleRouter = router({
     })
   }),
 
-  // Used by the client only to know whether any reviewed article exists.
-  getArticlesWithReview: publicProcedure.query(async () => {
-    return await db.article.findMany({
-      select: { id: true },
-      where: { review: { some: {} } },
-    })
-  }),
-
   getArticlesWithScores: publicProcedure.query(async () => {
     return await db.reviewAnswers.groupBy({
       by: ["articleId", "questionId"],

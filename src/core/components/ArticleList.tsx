@@ -1,4 +1,3 @@
-import { trpc } from "src/utils/trpc";
 import React from "react"
 import Article from "./Article"
 import algoliasearch from "algoliasearch"
@@ -11,7 +10,6 @@ const searchClient = algoliasearch(
 
 export default function ArticleList(props) {
   const { questionCategory } = props
-  const { data: defaultArticles } = trpc.article.getArticlesWithReview.useQuery()
   const Hit = ({ hit }) => {
     return (
       <Article
@@ -72,7 +70,6 @@ export default function ArticleList(props) {
       }
     })
   )
-  if (!defaultArticles) return null
   return (
     <div className="">
       <InstantSearch

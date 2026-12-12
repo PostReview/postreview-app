@@ -89,6 +89,17 @@ beforeEach(() => {
 })
 
 describe("user router ownership", () => {
+  it("returns null for the current user when the request is anonymous", async () => {
+    const caller = userRouter.createCaller({
+      ...makeContext(1),
+      session: null,
+      userId: null,
+    })
+
+    await expect(caller.getCurrentUser()).resolves.toBeNull()
+    expect(mockDb.user.findFirst).not.toHaveBeenCalled()
+  })
+
   it("updates the session user even when the client supplies another id", async () => {
     mockDb.user.update.mockResolvedValue({ id: 1 })
 

@@ -20,7 +20,8 @@ const websiteSchema = z.string().trim().max(2048)
 const avatarSchema = z.string().trim().max(2048)
 
 export const userRouter = router({
-  getCurrentUser: protectedProcedure.query(async ({ ctx }) => {
+  getCurrentUser: publicProcedure.query(async ({ ctx }) => {
+    if (!ctx.userId) return null
     const user = await db.user.findFirst({
       where: { id: ctx.userId },
       select: {
