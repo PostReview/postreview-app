@@ -22,13 +22,6 @@ const OnboardingPage = () => {
   // Get the article id of interest
   const articleId = router.query.articleId as string | undefined
 
-  // handle darkmode
-  const [isDark, setIsDark] = useState(false)
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)")
-    setIsDark(mediaQuery.matches)
-  }, [])
-
   // Get user info
   const defaultCurrentUser = useCurrentUser()
   const [currentUser, setCurrentUser] = useState(defaultCurrentUser)
@@ -48,12 +41,11 @@ const OnboardingPage = () => {
       <Navbar hideSearch={true} />
       <main className="flex-grow flex flex-col items-center mt-36">
         {currentPage === "get-started" && (
-          <GetStarted setCurrentPage={setCurrentPage} isDark={isDark} />
+          <GetStarted setCurrentPage={setCurrentPage} />
         )}
         {currentPage === "enter-name" && (
           <EnterName
             setCurrentPage={setCurrentPage}
-            isDark={isDark}
             currentUser={currentUser}
             setCurrentUser={setCurrentUser}
             changeUserInfoMutation={changeUserInfoMutation}
@@ -61,7 +53,6 @@ const OnboardingPage = () => {
         )}
         {currentPage === "upload-photo" && (
           <UploadYourPhoto
-            isDark={isDark}
             router={router}
             currentUser={currentUser}
             setCurrentUser={setCurrentUser}

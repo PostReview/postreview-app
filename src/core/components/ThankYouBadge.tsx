@@ -50,10 +50,17 @@ const ThankYouBadge = (props) => {
               alt="An image of a circle border"
               width={600}
               height={600}
+              sizes="(max-width: 632px) calc(100vw - 32px), 600px"
             />
           </div>
           <div id="thank-you-ribbon" className="">
-            <Image src={thankYouRibbon} alt="An image of a green ribbon" width={400} height={400} />
+            <Image
+              src={thankYouRibbon}
+              alt="An image of a green ribbon"
+              width={400}
+              height={400}
+              sizes="(max-width: 432px) calc(100vw - 32px), 400px"
+            />
           </div>
         </div>
       </div>

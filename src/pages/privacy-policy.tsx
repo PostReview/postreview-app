@@ -116,6 +116,8 @@ const PrivacyPolicyPage = () => {
             alt="A picture of a window with an icon of a user and a padlock connected by an encrypted password"
             width={200}
             height={200}
+            sizes="200px"
+            placeholder="blur"
           />
         </div>
         <div

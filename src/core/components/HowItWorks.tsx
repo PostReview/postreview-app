@@ -1,19 +1,12 @@
-import Image from "next/image";
 import postReviewLogoDarkMode from "public/logo-darkmode.png"
 import postReviewLogoLightMode from "public/logo-lightmode.png"
 import reviewIconDarkMode from "public/review-icon-darkmode.png"
 import reviewIconLightMode from "public/review-icon-lightmode.png"
 import submitIconDarkMode from "public/submit-icon-darkmode.png"
 import submitIconLightMode from "public/submit-icon-lightmode.png"
-import { useEffect, useState } from "react"
+import { ThemedImage } from "src/core/components/ThemedImage"
 
 export const HowItWorks = () => {
-  const [isDark, setIsDark] = useState(false)
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)")
-    setIsDark(mediaQuery.matches)
-  }, [])
-
   return (
     <div id="how-it-works-container" className="flex min-h-screen flex-col p-8">
       <div className="my-6 text-center text-4xl font-bold text-gray-darkest dark:text-white">
@@ -24,8 +17,10 @@ export const HowItWorks = () => {
       </div>
       <div id="steps-container" className="flex flex-col items-center">
         <div id="step-1" className="mt-16 mb-2 w-52">
-          <Image
-            src={isDark ? postReviewLogoDarkMode : postReviewLogoLightMode}
+          <ThemedImage
+            light={postReviewLogoLightMode}
+            dark={postReviewLogoDarkMode}
+            sizes="208px"
             alt="An image of a magnifying glass wearing a fedora hat"
           />
           <div className="mb-1 text-3xl font-bold text-gray-darkest dark:text-white">1. Search</div>
@@ -34,8 +29,10 @@ export const HowItWorks = () => {
           </div>
         </div>
         <div id="step-2" className="mt-24 mb-2 w-52">
-          <Image
-            src={isDark ? reviewIconDarkMode : reviewIconLightMode}
+          <ThemedImage
+            light={reviewIconLightMode}
+            dark={reviewIconDarkMode}
+            sizes="208px"
             alt="A picture of a hand pointing at the middle of five stars"
           />
           <div>
@@ -48,8 +45,10 @@ export const HowItWorks = () => {
           </div>
         </div>
         <div id="step-3" className="mt-24 mb-2 w-52">
-          <Image
-            src={isDark ? submitIconDarkMode : submitIconLightMode}
+          <ThemedImage
+            light={submitIconLightMode}
+            dark={submitIconDarkMode}
+            sizes="208px"
             alt="A picture of a rectangle button. Inside the rectangle button is an arrow pointer in between a line on the left and two dots on the right"
           />
           <div>

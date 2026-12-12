@@ -1,13 +1,13 @@
-import Image from "next/image";
 import { Widget } from "@uploadcare/react-widget"
 import React, { useRef, useState } from "react"
 import { AvatarIcon } from "../AvatarIcon"
 import { Button } from "../Button"
 import detectiveDarkMode from "public/detective-darkmode.png"
 import detectiveLightMode from "public/detective-lightmode.png"
+import { ThemedImage } from "src/core/components/ThemedImage"
 
 export const UploadYourPhoto = (props) => {
-  const { isDark, currentUser, setCurrentUser, router, changeUserInfoMutation, articleId } = props
+  const { currentUser, setCurrentUser, router, changeUserInfoMutation, articleId } = props
 
   // Uploadcare
   const UPLOADCARE_PUBLIC_KEY = process.env.UPLOADCARE_PUBLIC_KEY
@@ -33,11 +33,11 @@ export const UploadYourPhoto = (props) => {
           <div className="mx-auto w-fit">But, only if you want to!</div>
         </div>
         <div className="ml-4 contrast-100 m-6 w-24">
-          <Image
-            src={isDark ? detectiveDarkMode : detectiveLightMode}
+          <ThemedImage
+            light={detectiveLightMode}
+            dark={detectiveDarkMode}
             alt="An image of a detective looking through a magnifying glass with their left eye"
-            width={584}
-            height={800}
+            sizes="96px"
           />
         </div>
       </div>

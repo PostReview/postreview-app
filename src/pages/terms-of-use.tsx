@@ -112,6 +112,8 @@ const TermsofUsePage = () => {
             alt="An image of a paper with a checkmark on the bottom right"
             width={200}
             height={200}
+            sizes="200px"
+            placeholder="blur"
           />
         </div>
         <div id="terms-of-use-content" className="max-w-3xl">

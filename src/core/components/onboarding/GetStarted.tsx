@@ -1,10 +1,10 @@
-import Image from "next/image";
 import React from "react"
 import detectiveDarkMode from "public/detective-darkmode.png"
 import detectiveLightMode from "public/detective-lightmode.png"
+import { ThemedImage } from "src/core/components/ThemedImage"
 
 export const GetStarted = (props) => {
-  const { setCurrentPage, isDark } = props
+  const { setCurrentPage } = props
   return (
     <div id="main-container">
       <h1 className="w-64 text-4xl font-bold my-4 text-gray-darkest dark:text-white">
@@ -20,11 +20,12 @@ export const GetStarted = (props) => {
           </button>
         </div>
         <div className="ml-4 contrast-100 mt-6 w-44">
-          <Image
-            src={isDark ? detectiveDarkMode : detectiveLightMode}
+          <ThemedImage
+            light={detectiveLightMode}
+            dark={detectiveDarkMode}
             alt="An image of a detective looking through a magnifying glass with their left eye"
-            width={584}
-            height={800}
+            sizes="176px"
+            priority
           />
         </div>
       </div>

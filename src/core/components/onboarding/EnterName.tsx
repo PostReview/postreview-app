@@ -1,11 +1,11 @@
-import Image from "next/image";
 import { Field, Form, Formik, FormikValues } from "formik"
 import React, { useRef } from "react"
 import detectiveDarkMode from "public/detective-darkmode.png"
 import detectiveLightMode from "public/detective-lightmode.png"
+import { ThemedImage } from "src/core/components/ThemedImage"
 
 export const EnterName = (props) => {
-  const { setCurrentPage, isDark, currentUser, setCurrentUser, changeUserInfoMutation } = props
+  const { setCurrentPage, currentUser, setCurrentUser, changeUserInfoMutation } = props
 
   // Formik
   const formRef = useRef<FormikValues>()
@@ -21,11 +21,11 @@ export const EnterName = (props) => {
     <div id="enter-name-container" className="pb-20">
       <div id="title-container" className="flex flex-row items-center">
         <div className="ml-4 contrast-100 m-6 w-24">
-          <Image
-            src={isDark ? detectiveDarkMode : detectiveLightMode}
+          <ThemedImage
+            light={detectiveLightMode}
+            dark={detectiveDarkMode}
             alt="An image of a detective looking through a magnifying glass with their left eye"
-            width={584}
-            height={800}
+            sizes="96px"
           />
         </div>
         <h1 className="w-64 text-4xl font-bold my-4 text-gray-darkest dark:text-white">

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import { trpc } from "src/utils/trpc";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/router";
@@ -10,6 +9,7 @@ import Navbar from "src/core/components/Navbar"
 import { BsEye, BsEyeSlash } from "react-icons/bs"
 import resetPasswordDarkMode from "public/reset-password-darkmode.png"
 import resetPasswordLightMode from "public/reset-password-lightmode.png"
+import { ThemedImage } from "src/core/components/ThemedImage"
 
 const ResetPasswordPage = () => {
   const { data: session, status } = useSession()
@@ -33,13 +33,6 @@ const ResetPasswordPage = () => {
     setIsConfirmationHidden(!isConfirmationHidden)
   }
 
-  // handle darkmode
-  const [isDark, setIsDark] = useState(false)
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)")
-    setIsDark(mediaQuery.matches)
-  }, [])
-
   // Redirect to home when no token is found
   useEffect(() => {
     if (!query.token) router.push("/")
@@ -50,10 +43,13 @@ const ResetPasswordPage = () => {
       <Navbar hideSearch={true} />
       <main className="flex-grow flex flex-col items-center justify-center">
         <div className="h-40 w-full flex justify-center">
-          <Image
-            src={isDark ? resetPasswordDarkMode : resetPasswordLightMode}
+          <ThemedImage
+            light={resetPasswordLightMode}
+            dark={resetPasswordDarkMode}
             alt="An image of a padlock with an encrypted password overlay"
             width={140}
+            sizes="140px"
+            priority
           />
         </div>
         <h1 className=" text-center text-4xl font-bold my-4 text-gray-darkest dark:text-white">

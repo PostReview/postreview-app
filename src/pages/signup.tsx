@@ -1,6 +1,5 @@
 import Head from "next/head";
 import Link from "next/link";
-import Image from "next/image";
 import { trpc } from "src/utils/trpc";
 import { useRouter } from "next/router";
 import Layout from "src/core/layouts/Layout"
@@ -14,6 +13,7 @@ import { BsEye, BsEyeSlash } from "react-icons/bs"
 import { createTheme, Switch, ThemeProvider } from "@mui/material"
 import { useCurrentUser } from "src/core/hooks/useCurrentUser"
 import { SocialMetadata } from "src/core/components/SocialMetadata"
+import { ThemedImage } from "src/core/components/ThemedImage"
 
 const pageTitle = "Sign Up | PostReview"
 
@@ -44,13 +44,6 @@ const SignupPage = () => {
     setIsPasswordHidden(!isPasswordHidden)
   }
 
-  // handle darkmode
-  const [isDark, setIsDark] = useState(false)
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)")
-    setIsDark(mediaQuery.matches)
-  }, [])
-
   // Theme override
   const theme = createTheme({
     palette: {
@@ -71,11 +64,14 @@ const SignupPage = () => {
       <Navbar hideSearch={true} />
       <main className="flex-grow flex flex-col items-center justify-center">
         <div id="postReviewLogo" className="h-70 w-full flex justify-center">
-          <Image
-            src={isDark ? postReviewLogoDarkMode : postReviewLogoLightMode}
+          <ThemedImage
+            light={postReviewLogoLightMode}
+            dark={postReviewLogoDarkMode}
             alt="An image of a magnifying glass wearing a fedora hat"
             width={200}
             height={200}
+            sizes="200px"
+            priority
           />
         </div>
         <h1 className="mt-0 text-center text-4xl font-bold my-4 text-gray-darkest dark:text-white">

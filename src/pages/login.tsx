@@ -1,6 +1,5 @@
 import Head from "next/head";
 import Link from "next/link";
-import Image from "next/image";
 import { useSession, signIn } from "next-auth/react";
 import { useRouter } from "next/router";
 import Layout from "src/core/layouts/Layout"
@@ -12,6 +11,7 @@ import detectiveDarkMode from "public/detective-darkmode.png"
 import detectiveLightMode from "public/detective-lightmode.png"
 import { BsEye, BsEyeSlash } from "react-icons/bs"
 import { SocialMetadata } from "src/core/components/SocialMetadata"
+import { ThemedImage } from "src/core/components/ThemedImage"
 
 const pageTitle = "Log In | PostReview"
 
@@ -31,13 +31,6 @@ const LoginPage = () => {
     setIsPasswordHidden(!isPasswordHidden)
   }
 
-  // handle darkmode
-  const [isDark, setIsDark] = useState(false)
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)")
-    setIsDark(mediaQuery.matches)
-  }, [])
-
   return (
     <div className="flex flex-col min-h-screen bg-white dark:bg-gray-darkest">
       <Head>
@@ -46,11 +39,14 @@ const LoginPage = () => {
       <Navbar hideSearch={true} />
       <main className="flex-grow flex flex-col items-center justify-center">
         <div className="contrast-100 mt-6 h-60 w-full flex justify-center">
-          <Image
-            src={isDark ? detectiveDarkMode : detectiveLightMode}
+          <ThemedImage
+            light={detectiveLightMode}
+            dark={detectiveDarkMode}
             alt="An image of a detective looking through a magnifying glass with their left eye"
             width={180}
             height={180}
+            sizes="180px"
+            priority
           />
         </div>
         <h1 className="text-4xl text-center font-bold my-4 text-gray-darkest dark:text-white">
