@@ -100,10 +100,17 @@ export const userRouter = router({
     .input(z.object({ userId: z.number(), articleId: z.string(), isAnonymous: z.boolean() }))
     .mutation(async ({ input, ctx }) => {
       if (!ctx.userId) throw new TRPCError({ code: "UNAUTHORIZED" })
-      return await db.reviewAnswers.updateMany({
-        where: { articleId: input.articleId, userId: input.userId },
-        data: { isAnonymous: input.isAnonymous },
-      })
+      const [review] = await db.$transaction([
+        db.reviewAnswers.updateMany({
+          where: { articleId: input.articleId, userId: input.userId },
+          data: { isAnonymous: input.isAnonymous },
+        }),
+        db.reviewComments.updateMany({
+          where: { articleId: input.articleId, userId: input.userId },
+          data: { isAnonymous: input.isAnonymous },
+        }),
+      ])
+      return review
     }),
 
   deleteUser: protectedProcedure

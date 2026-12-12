@@ -138,9 +138,14 @@ export const reviewRouter = router({
     .input(z.string())
     .mutation(async ({ input: currentArticleId, ctx }) => {
       if (!ctx.userId) throw new TRPCError({ code: "UNAUTHORIZED" })
-      const review = await db.reviewAnswers.deleteMany({
-        where: { articleId: currentArticleId, userId: ctx.userId },
-      })
+      const [review] = await db.$transaction([
+        db.reviewAnswers.deleteMany({
+          where: { articleId: currentArticleId, userId: ctx.userId },
+        }),
+        db.reviewComments.deleteMany({
+          where: { articleId: currentArticleId, userId: ctx.userId },
+        }),
+      ])
       await updateArticleIndex(currentArticleId)
       return review
     }),
