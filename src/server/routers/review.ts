@@ -1,39 +1,7 @@
 import { z } from "zod"
 import { publicProcedure, protectedProcedure, router } from "src/server/trpc"
 import db from "db"
-
-type Reviewer = {
-  id: number
-  handle: string
-  displayName: string | null
-  icon: string | null
-  review: { isAnonymous: boolean }[]
-  reviewComments?: { isAnonymous: boolean }[]
-}
-
-type RedactedReviewer<T> = Omit<T, "id" | "handle" | "displayName" | "icon"> & {
-  id: null
-  handle: null
-  displayName: null
-  icon: null
-}
-
-/**
- * Hide the identity of reviewers who submitted an anonymous review. The author
- * of the review still sees their own identity so the "Your review" section
- * keeps working.
- */
-const redactAnonymousReviewers = <T extends Reviewer>(
-  users: T[],
-  viewerId: number | null
-): Array<T | RedactedReviewer<T>> =>
-  users.map((user) => {
-    const isAnonymous =
-      user.review.some((review) => review.isAnonymous) ||
-      user.reviewComments?.some((comment) => comment.isAnonymous)
-    if (!isAnonymous || user.id === viewerId) return user
-    return { ...user, id: null, handle: null, displayName: null, icon: null } as RedactedReviewer<T>
-  })
+import { getReviewersByArticleId, redactAnonymousReviewers } from "src/server/reviewers"
 
 export const reviewRouter = router({
   getReviewAnswers: publicProcedure
@@ -118,48 +86,8 @@ export const reviewRouter = router({
   getUsersWithReviewsByArticleId: publicProcedure
     .input(z.object({ currentArticleId: z.string() }))
     .query(async ({ input, ctx }) => {
-      const users = await db.user.findMany({
-        where: { review: { some: { articleId: input.currentArticleId } } },
-        select: {
-          id: true,
-          handle: true,
-          displayName: true,
-          icon: true,
-          review: {
-            where: { articleId: input.currentArticleId },
-            select: {
-              id: true,
-              questionId: true,
-              response: true,
-              isAnonymous: true,
-              createdAt: true,
-              updatedAt: true,
-              question: true,
-            },
-          },
-          reviewComments: {
-            where: { articleId: input.currentArticleId },
-            select: {
-              id: true,
-              comment: true,
-              isAnonymous: true,
-              createdAt: true,
-              updatedAt: true,
-            },
-          },
-        },
-      })
+      const users = await getReviewersByArticleId(input.currentArticleId)
       return redactAnonymousReviewers(users, ctx.userId)
-    }),
-
-  hasUserSubmittedReview: publicProcedure
-    .input(z.object({ articleId: z.string() }))
-    .query(async ({ input, ctx }) => {
-      if (!ctx.userId) return false
-      const result = await db.reviewAnswers.findFirst({
-        where: { userId: ctx.userId, articleId: input.articleId },
-      })
-      return !!result
     }),
 
   addReview: protectedProcedure

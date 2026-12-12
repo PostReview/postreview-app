@@ -2,6 +2,7 @@ import { z } from "zod"
 import { TRPCError } from "@trpc/server"
 import { publicProcedure, protectedProcedure, router } from "src/server/trpc"
 import { enforceRateLimit } from "src/server/rateLimit"
+import { getReviewersByArticleId, redactAnonymousReviewers } from "src/server/reviewers"
 import db from "db"
 
 const articleAuthorSchema = z.object({
@@ -38,40 +39,55 @@ export const articleRouter = router({
     })
   }),
 
-  getArticle: publicProcedure
-    .input(z.string())
-    .query(async ({ input: id }) => {
+  getArticle: publicProcedure.input(z.string()).query(async ({ input: id }) => {
+    const article = await db.article.findUnique({
+      where: { id },
+      include: { _count: { select: { review: true } } },
+    })
+    if (!article) throw new Error("Article not found")
+    return article
+  }),
+
+  // Everything the article page needs in a single request. Reviewer identities
+  // are redacted for anonymous reviews before leaving the server.
+  getArticlePage: publicProcedure
+    .input(z.object({ articleId: z.string().min(1) }))
+    .query(async ({ input, ctx }) => {
       const article = await db.article.findUnique({
-        where: { id },
+        where: { id: input.articleId },
         include: { _count: { select: { review: true } } },
       })
-      if (!article) throw new Error("Article not found")
-      return article
+      if (!article) throw new TRPCError({ code: "NOT_FOUND" })
+
+      const [users, questionCategories, articleScores] = await Promise.all([
+        getReviewersByArticleId(article.id),
+        db.reviewQuestions.findMany(),
+        db.reviewAnswers.groupBy({
+          by: ["articleId", "questionId"],
+          where: { articleId: article.id },
+          _avg: { response: true },
+          _count: { response: true },
+          orderBy: { questionId: "asc" },
+        }),
+      ])
+
+      return {
+        article,
+        usersWithReview: redactAnonymousReviewers(users, ctx.userId),
+        questionCategories,
+        articleScores,
+        // Derived from the same rows used for the reviewer list, so no extra query.
+        hasUserSubmittedReview: ctx.userId !== null && users.some((user) => user.id === ctx.userId),
+      }
     }),
 
-  getArticleByDoi: publicProcedure
-    .input(z.string())
-    .query(async ({ input: doi }) => {
-      return await db.article.findFirst({ where: { doi } })
-    }),
+  getArticleByDoi: publicProcedure.input(z.string()).query(async ({ input: doi }) => {
+    return await db.article.findFirst({ where: { doi } })
+  }),
 
-  findArticleByDoi: publicProcedure
-    .input(z.string())
-    .query(async ({ input: doi }) => {
-      return await db.article.findUnique({ where: { doi } })
-    }),
-
-  getArticleScoresById: publicProcedure
-    .input(z.object({ currentArticleId: z.string() }))
-    .query(async ({ input }) => {
-      return await db.reviewAnswers.groupBy({
-        by: ["articleId", "questionId"],
-        where: { articleId: input.currentArticleId },
-        _avg: { response: true },
-        _count: { response: true },
-        orderBy: { questionId: "asc" },
-      })
-    }),
+  findArticleByDoi: publicProcedure.input(z.string()).query(async ({ input: doi }) => {
+    return await db.article.findUnique({ where: { doi } })
+  }),
 
   addArticle: publicProcedure
     .input(
