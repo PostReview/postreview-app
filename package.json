@@ -17,7 +17,7 @@
   },
   "prisma": {
     "schema": "db/schema.prisma",
-    "seed": "ts-node --compiler-options {\"module\":\"commonjs\"} db/seeds.ts"
+    "seed": "ts-node --transpile-only --compiler-options {\"module\":\"commonjs\"} db/seeds.ts"
   },
   "prettier": {
     "semi": false,
