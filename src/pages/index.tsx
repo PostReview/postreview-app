@@ -1,7 +1,7 @@
 import Head from "next/head"
 import { trpc } from "src/utils/trpc"
 import { useSession } from "next-auth/react"
-import React, { useEffect, useState } from "react"
+import React, { useCallback, useEffect, useMemo, useState } from "react"
 import Layout from "src/core/layouts/Layout"
 
 // Components
@@ -15,40 +15,48 @@ const UserInfo = () => {
   const { data: session } = useSession()
   const { data: questionCategories } = trpc.review.getQuestionCategories.useQuery()
   const [questionCategory, setQuestionCategory] = useState("Overall")
-  const questionCategoryLabels = (questionCategories ?? []).map(
-    (category) => category.questionCategory
-  ) as any
-  const allLabels = ["Overall"].concat(questionCategoryLabels)
-  const [searchCategories, setSearchCategories] = useState(allLabels)
+  // Derive the labels from the query so they exist once it resolves. Review
+  // questions can share a category, so keep the list unique.
+  const searchCategories = useMemo(() => {
+    const labels = (questionCategories ?? [])
+      .map((question) => question.questionCategory)
+      .filter((label): label is string => !!label)
+    return ["Overall", ...Array.from(new Set(labels))]
+  }, [questionCategories])
 
-  const handleArrowClick = (direction) => {
-    if (direction === "right") {
-      const nextCategoryIndex = searchCategories.indexOf(questionCategory) + 1
-      // Don't fire if the next item is undefined
-      if (!searchCategories[nextCategoryIndex]) return undefined
-      setQuestionCategory(searchCategories[nextCategoryIndex]!)
-    }
-    if (direction === "left") {
-      const nextCategoryIndex = searchCategories.indexOf(questionCategory) - 1
-      // Don't fire if the next item is undefined
-      if (!searchCategories[nextCategoryIndex]) return undefined
-      setQuestionCategory(searchCategories[nextCategoryIndex]!)
-    }
-  }
-  // Key event listener
-  const handleKeyEvent = (e: KeyboardEvent) => {
-    if (e.isComposing || e.key === "ArrowLeft") {
-      handleArrowClick("left")
-    }
-    if (e.isComposing || e.key === "ArrowRight") {
-      handleArrowClick("right")
-    }
-  }
-  // Attach key event listener when the question category changes
+  const handleArrowClick = useCallback(
+    (direction) => {
+      if (direction === "right") {
+        const nextCategoryIndex = searchCategories.indexOf(questionCategory) + 1
+        // Don't fire if the next item is undefined
+        if (!searchCategories[nextCategoryIndex]) return undefined
+        setQuestionCategory(searchCategories[nextCategoryIndex]!)
+      }
+      if (direction === "left") {
+        const nextCategoryIndex = searchCategories.indexOf(questionCategory) - 1
+        // Don't fire if the next item is undefined
+        if (!searchCategories[nextCategoryIndex]) return undefined
+        setQuestionCategory(searchCategories[nextCategoryIndex]!)
+      }
+    },
+    [questionCategory, searchCategories]
+  )
+
+  // Attach the key listener when the category list or selection changes
   useEffect(() => {
+    const handleKeyEvent = (e: KeyboardEvent) => {
+      if (e.isComposing) return
+      if (e.key === "ArrowLeft") {
+        handleArrowClick("left")
+      }
+      if (e.key === "ArrowRight") {
+        handleArrowClick("right")
+      }
+    }
+
     window.addEventListener("keydown", handleKeyEvent, false)
     return () => window.removeEventListener("keydown", handleKeyEvent, false)
-  }, [questionCategory])
+  }, [handleArrowClick])
 
   return (
     <div className="w-full items-center bg-black pb-32">
