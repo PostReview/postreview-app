@@ -1,15 +1,15 @@
-import { trpc } from "src/utils/trpc";
 import React from "react"
 import { Review } from "./Review"
 
 export const ReviewList = (prop) => {
-  const { article, ratingScaleMax, session, articleHasReview } = prop
-
-  const { data: usersWithReview } = trpc.review.getUsersWithReviewsByArticleId.useQuery({
-    currentArticleId: article?.id,
-  })
-
-  const { data: questionCategories } = trpc.review.getQuestionCategories.useQuery()
+  const {
+    article,
+    usersWithReview,
+    questionCategories,
+    ratingScaleMax,
+    session,
+    articleHasReview,
+  } = prop
 
   const currentUserReview = usersWithReview?.find((user) => user.id == session?.user?.id)
   const currentUserHasReview = currentUserReview?.review.length
@@ -17,11 +17,11 @@ export const ReviewList = (prop) => {
 
   return (
     <>
-      <div id="reviews-container" className="min-w-full sm:min-w-min sm:w-96">
+      <div id="reviews-container" className="min-w-full sm:w-96 sm:min-w-min">
         {currentUserHasReview && (
           // Show the current user's review
           <div id="your-rating-wrapper" className="mt-6 mb-6">
-            <div className="border-b m-6 text-2xl text-gray-darkest dark:text-white">
+            <div className="m-6 border-b text-2xl text-gray-darkest dark:text-white">
               <h1>Your review</h1>
             </div>
             <div className="flex flex-col items-center">
@@ -41,7 +41,7 @@ export const ReviewList = (prop) => {
             </div>
           </div>
         )}
-        <div className="border-b m-6 text-2xl text-gray-darkest dark:text-white">
+        <div className="m-6 border-b text-2xl text-gray-darkest dark:text-white">
           <h1>Reviews</h1>
         </div>
         <div id="individual-review-wrapper" className="flex flex-col items-center">
@@ -59,7 +59,7 @@ export const ReviewList = (prop) => {
               />
             ))
           ) : (
-            <div className="m-20 opacity-80 text-gray-darkest dark:text-white">
+            <div className="m-20 text-gray-darkest opacity-80 dark:text-white">
               No other reviews
             </div>
           )}

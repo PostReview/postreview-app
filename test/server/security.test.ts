@@ -14,11 +14,15 @@ jest.mock("db", () => ({
       upsert: jest.fn(),
       deleteMany: jest.fn(),
       updateMany: jest.fn(),
+      groupBy: jest.fn(),
     },
     reviewComments: {
       upsert: jest.fn(),
       deleteMany: jest.fn(),
       updateMany: jest.fn(),
+    },
+    reviewQuestions: {
+      findMany: jest.fn(),
     },
     article: {
       findMany: jest.fn(),
@@ -65,8 +69,14 @@ const mockDb = db as unknown as {
     findFirst: jest.Mock
     findUnique: jest.Mock
   }
-  reviewAnswers: { upsert: jest.Mock; deleteMany: jest.Mock; updateMany: jest.Mock }
+  reviewAnswers: {
+    upsert: jest.Mock
+    deleteMany: jest.Mock
+    updateMany: jest.Mock
+    groupBy: jest.Mock
+  }
   reviewComments: { upsert: jest.Mock; deleteMany: jest.Mock; updateMany: jest.Mock }
+  reviewQuestions: { findMany: jest.Mock }
   article: {
     findMany: jest.Mock
     findUnique: jest.Mock
@@ -129,7 +139,9 @@ describe("user router ownership", () => {
 
 describe("review router ownership and privacy", () => {
   it("ignores a client-supplied userId when submitting a review", async () => {
-    mockDb.$transaction.mockImplementation((operations: Promise<unknown>[]) => Promise.all(operations))
+    mockDb.$transaction.mockImplementation((operations: Promise<unknown>[]) =>
+      Promise.all(operations)
+    )
     mockDb.reviewAnswers.upsert.mockImplementation(({ create }: any) => Promise.resolve(create))
     mockDb.reviewAnswers.deleteMany.mockResolvedValue({ count: 0 })
 
@@ -284,6 +296,61 @@ describe("article router ownership", () => {
     const caller = articleRouter.createCaller(makeContext(1))
     await caller.deleteArticle("article-1")
     expect(mockDb.article.delete).toHaveBeenCalledWith({ where: { id: "article-1" } })
+  })
+})
+
+describe("article page query", () => {
+  it("returns the article, reviewers, questions, and scores in one query", async () => {
+    mockDb.article.findUnique.mockResolvedValue({ id: "article-1", title: "A paper" })
+    mockDb.user.findMany.mockResolvedValue([
+      {
+        id: 2,
+        handle: "anonymous-user",
+        displayName: "Anonymous User",
+        icon: null,
+        review: [{ isAnonymous: true }],
+        reviewComments: [],
+      },
+      {
+        id: 1,
+        handle: "viewer",
+        displayName: "Viewer",
+        icon: null,
+        review: [{ isAnonymous: true }],
+        reviewComments: [],
+      },
+    ])
+    mockDb.reviewQuestions.findMany.mockResolvedValue([
+      { questionId: 1, questionCategory: "Design" },
+    ])
+    mockDb.reviewAnswers.groupBy.mockResolvedValue([
+      { articleId: "article-1", questionId: 1, _avg: { response: 4 }, _count: { response: 1 } },
+    ])
+
+    const caller = articleRouter.createCaller(makeContext(1))
+    const result = await caller.getArticlePage({ articleId: "article-1" })
+
+    expect(result.article).toMatchObject({ id: "article-1" })
+    expect(result.usersWithReview[0]).toMatchObject({
+      id: null,
+      handle: null,
+      displayName: null,
+      icon: null,
+    })
+    expect(result.usersWithReview[1]).toMatchObject({ id: 1, handle: "viewer" })
+    expect(result.questionCategories).toHaveLength(1)
+    expect(result.articleScores).toHaveLength(1)
+    expect(result.hasUserSubmittedReview).toBe(true)
+  })
+
+  it("throws NOT_FOUND without loading the rest of the page", async () => {
+    mockDb.article.findUnique.mockResolvedValue(null)
+
+    const caller = articleRouter.createCaller(makeContext(1))
+    await expect(caller.getArticlePage({ articleId: "missing" })).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    })
+    expect(mockDb.user.findMany).not.toHaveBeenCalled()
   })
 })
 
