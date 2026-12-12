@@ -26,20 +26,20 @@ export default function EnterDOI(props) {
     router.push(`/articles/${addedArticle.id}`)
   }
 
-  // Prepare debounce to wait before querying CrossRef
-  function debouncePromise(fn, time) {
-    let timerId = undefined
-    return function debounced(...args) {
-      if (timerId) {
-        clearTimeout(timerId)
-      }
-
-      return new Promise((resolve) => {
-        timerId = setTimeout(() => resolve(fn(...args)), time) as any
+  // Debounce a promise-returning function so quick keystrokes only issue one request
+  function createDebounce<T>(time: number) {
+    let timerId: ReturnType<typeof setTimeout> | undefined
+    return (fn: () => Promise<T>) =>
+      new Promise<T>((resolve, reject) => {
+        if (timerId) clearTimeout(timerId)
+        timerId = setTimeout(() => {
+          fn().then(resolve, reject)
+        }, time)
       })
-    }
   }
-  const debounced = debouncePromise((items) => Promise.resolve(items), 100)
+  // Separate debouncers per source so one source cannot cancel the other
+  const debouncedDatabaseSearch = createDebounce(300)
+  const debouncedCrossrefSearch = createDebounce(300)
 
   return (
     <div className="m-1 flex max-w-7xl flex-grow flex-row items-center justify-end rounded-md">
@@ -78,6 +78,7 @@ export default function EnterDOI(props) {
                   },
                 ]
               })
+              .catch(() => [])
           }
           // If the input is not a DOI, query the CrossRef endpoint
           return [
@@ -95,7 +96,7 @@ export default function EnterDOI(props) {
               },
               getItems() {
                 if (!query) return Promise.resolve([])
-                return debounced(() =>
+                return debouncedDatabaseSearch(() =>
                   Promise.all([
                     utils.search.searchArticles.fetch({ query }),
                     utils.search.searchUsers.fetch({ query }),
@@ -125,7 +126,7 @@ export default function EnterDOI(props) {
                 handleArticleAdd(currentItem)
               },
               getItems() {
-                return debounced(
+                return debouncedCrossrefSearch(() =>
                   fetch(
                     `https://api.crossref.org/works?query.bibliographic=${encodeURIComponent(
                       query
