@@ -16,7 +16,7 @@ We welcome anyone who wants to contribute. That said, we ask you to follow our [
 ## How to Run the App Locally
 
 1. Clone the repository
-2. Setup the environemnt variables. Note that the app currently uses Google OAuth, which requires a client ID, secret, and callback URL.
+2. Setup the environment variables. Note that the app currently uses Google OAuth, which requires a client ID, secret, and callback URL.
 
 Ensure the `.env.local` file has required environment variables:
 
@@ -32,6 +32,8 @@ ALGOLIA_PREFIX
 POSTMARK_TOKEN
 UPLOADCARE_PUBLIC_KEY
 APP_ORIGIN=http://localhost:3000
+NEXTAUTH_URL=http://localhost:3000
+NEXTAUTH_SECRET=<a random string, e.g. from `openssl rand -base64 32`>
 ```
 
 3. Apply the database migrations. The Prisma CLI reads `.env` but not `.env.local`, so export those variables first:
