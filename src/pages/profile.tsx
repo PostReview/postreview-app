@@ -32,6 +32,15 @@ const Profile = () => {
   )
   const [myArticlesWithReview, setMyArticlesWithReview] = useState(defaultMyArticlesWithReview)
 
+  // Keep the local copies in sync once the queries resolve
+  useEffect(() => {
+    if (currentUser) setUserInfo(currentUser)
+  }, [currentUser])
+
+  useEffect(() => {
+    if (defaultMyArticlesWithReview) setMyArticlesWithReview(defaultMyArticlesWithReview)
+  }, [defaultMyArticlesWithReview])
+
   // Account-related variables
   const { mutateAsync: resendVerificationMutation } = trpc.auth.resendVerification.useMutation()
   const { mutateAsync: deleteUserMutation } = trpc.user.deleteUser.useMutation()

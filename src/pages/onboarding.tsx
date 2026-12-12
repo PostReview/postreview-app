@@ -33,6 +33,10 @@ const OnboardingPage = () => {
   const defaultCurrentUser = useCurrentUser()
   const [currentUser, setCurrentUser] = useState(defaultCurrentUser)
 
+  useEffect(() => {
+    if (defaultCurrentUser) setCurrentUser(defaultCurrentUser)
+  }, [defaultCurrentUser])
+
   // Handle pages
   const [currentPage, setCurrentPage] = useState("get-started")
 
