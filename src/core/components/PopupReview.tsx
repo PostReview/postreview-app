@@ -46,9 +46,21 @@ export default function PopupReview(prop) {
   )
   const [reviewComment, setReviewComment] = useState(defaultReviewComment)
 
+  useEffect(() => {
+    if (defaultReviewComment) {
+      setReviewComment(defaultReviewComment)
+    }
+  }, [defaultReviewComment])
+
   const [isAnonymous, setIsAnonymous] = useState(
     reviewAnswers[0]?.isAnonymous ? reviewAnswers[0]?.isAnonymous : false
   )
+
+  useEffect(() => {
+    if (defaultReviewAnswers && defaultReviewAnswers.length > 0) {
+      setIsAnonymous(defaultReviewAnswers[0]?.isAnonymous ?? false)
+    }
+  }, [defaultReviewAnswers])
   const handleChangeAnonymous = (event) => {
     setIsAnonymous(event.target.checked)
     const newReviewAnswers = reviewAnswers.map((answer) => {

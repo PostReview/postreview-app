@@ -1,4 +1,4 @@
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import Rating from "@mui/material/Rating"
 
 export const ReviewQuestion = (props) => {
@@ -26,6 +26,10 @@ export const ReviewQuestion = (props) => {
     (answer) => answer?.questionId == question.questionId
   )
   const [currentAnswer, setCurrentAnswer] = useState(defaultCurrentAnswer)
+
+  useEffect(() => {
+    setCurrentAnswer(defaultCurrentAnswer)
+  }, [defaultCurrentAnswer])
 
   // Track the state of the close button
   const [xMarkClicked, setXMarkClicked] = useState(false)
