@@ -6,8 +6,8 @@
 
 # PostReview
 
-PostReview is a platform for anyone to post their opinions about research papers, post-publication. The app is build via
-[Blitz.js](https://github.com/blitz-js/blitz).
+PostReview is a platform for anyone to post their opinions about research papers, post-publication. The app is built with
+[Next.js](https://nextjs.org/), [tRPC](https://trpc.io/), and [Prisma](https://www.prisma.io/).
 
 ## Code of Conduct
 
@@ -31,20 +31,28 @@ ALGOLIA_API_ADMIN_KEY
 ALGOLIA_PREFIX
 POSTMARK_TOKEN
 UPLOADCARE_PUBLIC_KEY
+APP_ORIGIN=http://localhost:3000
 ```
 
-3. Run your app in the development mode.
+3. Apply the database migrations. The Prisma CLI reads `.env` but not `.env.local`, so export those variables first:
 
 ```
-blitz dev
+set -a; source .env.local; set +a
+npx prisma migrate deploy
 ```
 
-4. Open [http://localhost:3000](http://localhost:3000) with your browser to access the app.
+4. Run your app in the development mode.
+
+```
+npm run dev
+```
+
+5. Open [http://localhost:3000](http://localhost:3000) with your browser to access the app.
 
 ## Managing App on Heroku
 
 - To reset the database, run `heroku pg:reset`
-- To seed the database, run `heroku run blitz db seed`
+- To seed the database, run `heroku run npx prisma db seed`
 
 ## Contributors ✨
 

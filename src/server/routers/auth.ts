@@ -5,6 +5,7 @@ import { generateToken, hash256 } from "src/server/crypto"
 import { publicProcedure, protectedProcedure, router } from "src/server/trpc"
 import db from "db"
 import { generateCode, verifyCode } from "src/auth/verify-email-utils"
+import { getAppOrigin } from "src/server/appOrigin"
 import sendEmailWithTemplate from "mailers/sendEmailWithTemplate"
 import { forgotPasswordMailer } from "mailers/forgotPasswordMailer"
 import algoliasearch from "algoliasearch"
@@ -45,7 +46,7 @@ export const authRouter = router({
 
       const addedUser = await db.user.findFirst({ where: { handle } })
       const emailCode = await generateCode(hashedPassword)
-      const origin = process.env.APP_ORIGIN || process.env.BLITZ_DEV_SERVER_ORIGIN
+      const origin = getAppOrigin()
       const datetime = new Date()
 
       await sendEmailWithTemplate({
@@ -166,7 +167,7 @@ export const authRouter = router({
     if (!user?.hashedPassword) throw new TRPCError({ code: "NOT_FOUND" })
 
     const emailCode = await generateCode(user.hashedPassword)
-    const origin = process.env.APP_ORIGIN || process.env.BLITZ_DEV_SERVER_ORIGIN
+    const origin = getAppOrigin()
 
     await sendEmailWithTemplate({
       From: "hello@postreview.org",

@@ -5,6 +5,8 @@
  * and use it straight away.
  */
 
+import { getAppOrigin } from "src/server/appOrigin"
+
 type ResetPasswordMailer = {
   to: string
   token: string
@@ -12,7 +14,7 @@ type ResetPasswordMailer = {
 
 export function forgotPasswordMailer({ to, token }: ResetPasswordMailer) {
   // In production, set APP_ORIGIN to your production server origin
-  const origin = process.env.APP_ORIGIN || process.env.BLITZ_DEV_SERVER_ORIGIN
+  const origin = getAppOrigin()
   const resetUrl = `${origin}/reset-password?token=${token}`
 
   let postmark = require("postmark")
