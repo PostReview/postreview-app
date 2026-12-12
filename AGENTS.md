@@ -1,6 +1,6 @@
 # AGENTS.md
 
-PostReview is a Next.js Pages Router app for post-publication paper reviews. Data flows through tRPC v11 to Prisma/PostgreSQL, and search uses Algolia. Use Node 24 and npm (`.nvmrc`, `package-lock.json`, `.npmrc`).
+PostReview is a Next.js Pages Router app for post-publication paper reviews. Data flows through tRPC v11 to Prisma/PostgreSQL, and search and homepage ranking are computed in PostgreSQL. Use Node 24 and npm (`.nvmrc`, `package-lock.json`, `.npmrc`).
 
 ## Commands
 
@@ -22,7 +22,7 @@ Commit messages use Conventional Commits. PR titles are plain imperative sentenc
 - Required variables are documented in `README.md`. Put secrets in `.env.local` (ignored). `.env` is tracked and should contain only shared defaults such as `APP_ORIGIN`.
 - Next loads `.env.local` and `.env`; the Prisma CLI reads only `.env`. Before Prisma commands, load local variables: `set -a; source .env.local; set +a`.
 - Prisma schema: `db/schema.prisma`. The client is the default export of `db/index.ts`, imported as `import db from "db"`. Migrations live in `db/migrations`.
-- The seed creates the five review questions and Algolia replica indices, so it needs Algolia admin credentials.
+- The seed creates the five review questions.
 
 ## Architecture
 
@@ -36,13 +36,13 @@ Commit messages use Conventional Commits. PR titles are plain imperative sentenc
 ## Security and side effects
 
 - Anonymous reviewer identities are redacted centrally in `src/server/reviewers.ts`. Keep the reviewer `select` shared and never select `userId` inside anonymous review rows. Privacy, ownership, and rate-limit tests live in `test/server/security.test.ts`.
-- Article, review, and user mutations also update Algolia indexes. Reuse `updateArticleIndex` for review changes and update the relevant index when article or user fields change. Indexing failures are intentionally non-fatal.
+- Article ratings and search results are derived from PostgreSQL at read time (`src/server/articleRatings.ts`, `src/server/routers/search.ts`); mutations do not maintain a separate search index.
 - Rate limiting (`src/server/rateLimit.ts`) is in-memory and per process, not shared across instances.
 
 ## Testing
 
 - Tests use Jest with `ts-jest` and `jsdom`; `tsconfig.spec.json` typechecks tests that root `tsconfig.json` excludes.
-- Server router tests call `router.createCaller(makeContext(...))` with a mocked `db`; see `test/server/security.test.ts`. They do not need a database or Algolia.
+- Server router tests call `router.createCaller(makeContext(...))` with a mocked `db`; see `test/server/security.test.ts`. They do not need a database or a search service.
 
 ## Deploy
 

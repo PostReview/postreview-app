@@ -2,16 +2,9 @@ import { useRouter } from "next/router";
 import { trpc } from "src/utils/trpc";
 import React from "react"
 import { Autocomplete } from "./Autocomplete"
-import { getAlgoliaResults } from "@algolia/autocomplete-js"
-import algoliasearch from "algoliasearch"
 import SearchResultArticle from "./SearchResultArticle"
 import { cleanCrossRefItem } from "../cleanCrossRefItem"
 import SearchResultUser from "./SearchResultUser"
-
-const searchClient = algoliasearch(
-  process.env.ALGOLIA_APP_ID as string,
-  process.env.ALGOLIA_API_SEARCH_KEY as string
-)
 
 export default function EnterDOI(props) {
   const router = useRouter()
@@ -92,37 +85,31 @@ export default function EnterDOI(props) {
               // Look for papers already in our database
               sourceId: "products",
               async onSelect(params) {
-                const { item, setQuery } = params
-                if (item.__autocomplete_indexName.match(/_articles/g)) {
-                  router.push(`/articles/${item.objectID}`)
+                const { item } = params
+                if (item.kind === "article") {
+                  router.push(`/articles/${item.id}`)
                 }
-                if (item.__autocomplete_indexName.match(/_users/g)) {
+                if (item.kind === "user") {
                   router.push(`/profiles/${item.handle}`)
                 }
               },
               getItems() {
-                return getAlgoliaResults({
-                  searchClient,
-                  queries: [
-                    {
-                      indexName: `${process.env.ALGOLIA_PREFIX}_articles`,
-                      query,
-                    },
-                    {
-                      indexName: `${process.env.ALGOLIA_PREFIX}_users`,
-                      query,
-                    },
-                  ],
-                })
+                if (!query) return Promise.resolve([])
+                return debounced(() =>
+                  Promise.all([
+                    utils.search.searchArticles.fetch({ query }),
+                    utils.search.searchUsers.fetch({ query }),
+                  ]).then(([articles, users]) => [...articles, ...users])
+                )
               },
               templates: {
                 item({ item, components }) {
                   return <>
-                    {item.__autocomplete_indexName.match(/_articles/g) && (
+                    {item.kind === "article" && (
                       <SearchResultArticle item={item} components={components} />
                     )}
 
-                    {item.__autocomplete_indexName.match(/_users/g) && (
+                    {item.kind === "user" && (
                       <SearchResultUser item={item} components={components} />
                     )}
                   </>;

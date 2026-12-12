@@ -1,10 +1,6 @@
 import { z } from "zod"
 import { publicProcedure, protectedProcedure, router } from "src/server/trpc"
 import db from "db"
-import algoliasearch from "algoliasearch"
-
-const client = algoliasearch(process.env.ALGOLIA_APP_ID!, process.env.ALGOLIA_API_ADMIN_KEY!)
-const usersIndex = client.initIndex(`${process.env.ALGOLIA_PREFIX}_users`)
 
 const handleSchema = z
   .string()
@@ -72,7 +68,6 @@ export const userRouter = router({
         where: { id: ctx.userId },
         data: { icon: input.avatar },
       })
-      await usersIndex.partialUpdateObject({ objectID: ctx.userId, icon: input.avatar })
       return result
     }),
 
@@ -120,11 +115,6 @@ export const userRouter = router({
     )
     .mutation(async ({ input, ctx }) => {
       const result = await db.user.update({ where: { id: ctx.userId }, data: { ...input } })
-      await usersIndex.partialUpdateObject({
-        objectID: ctx.userId,
-        ...input,
-        updatedAt_timestamp: Date.now(),
-      })
       return result
     }),
 
@@ -146,7 +136,6 @@ export const userRouter = router({
 
   deleteUser: protectedProcedure.mutation(async ({ ctx }) => {
     const result = await db.user.delete({ where: { id: ctx.userId } })
-    await usersIndex.deleteObject(String(ctx.userId))
     return result
   }),
 })

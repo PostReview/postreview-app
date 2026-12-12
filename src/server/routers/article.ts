@@ -4,10 +4,6 @@ import { publicProcedure, protectedProcedure, router } from "src/server/trpc"
 import { enforceRateLimit } from "src/server/rateLimit"
 import { getReviewersByArticleId, redactAnonymousReviewers } from "src/server/reviewers"
 import db from "db"
-import algoliasearch from "algoliasearch"
-
-const client = algoliasearch(process.env.ALGOLIA_APP_ID!, process.env.ALGOLIA_API_ADMIN_KEY!)
-const articlesIndex = client.initIndex(`${process.env.ALGOLIA_PREFIX}_articles`)
 
 const articleAuthorSchema = z.object({
   ORCID: z.string().max(64).optional(),
@@ -118,19 +114,6 @@ export const articleRouter = router({
         data: { ...input, addedById: ctx.userId ?? undefined },
       })
 
-      await articlesIndex.saveObject({
-        objectID: article.id,
-        name: article.title,
-        doi: article.doi,
-        authors: article.authorString,
-        publishedYear: article.publishedYear,
-        journal: article.journal,
-        createdAt: article.createdAt,
-        createdAt_timestamp: article.createdAt.valueOf(),
-        updatedAt: article.updatedAt,
-        updatedAt_timestamp: article.updatedAt.valueOf(),
-      })
-
       return article
     }),
 
@@ -162,7 +145,6 @@ export const articleRouter = router({
     }
 
     const deleted = await db.article.delete({ where: { id } })
-    await articlesIndex.deleteObject(id)
     return deleted
   }),
 })

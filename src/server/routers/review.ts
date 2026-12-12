@@ -1,7 +1,6 @@
 import { z } from "zod"
 import { publicProcedure, protectedProcedure, router } from "src/server/trpc"
 import db from "db"
-import { updateArticleIndex } from "src/helpers/updateArticleIndex"
 import { getReviewersByArticleId, redactAnonymousReviewers } from "src/server/reviewers"
 
 export const reviewRouter = router({
@@ -126,7 +125,6 @@ export const reviewRouter = router({
       await db.reviewAnswers.deleteMany({
         where: { response: null, userId: ctx.userId, articleId: data[0]?.articleId },
       })
-      await updateArticleIndex(data[0]?.articleId)
       return review
     }),
 
@@ -157,7 +155,6 @@ export const reviewRouter = router({
           where: { articleId: currentArticleId, userId: ctx.userId },
         }),
       ])
-      await updateArticleIndex(currentArticleId)
       return review
     }),
 })

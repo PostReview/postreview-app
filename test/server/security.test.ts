@@ -40,21 +40,6 @@ jest.mock("db", () => ({
   },
 }))
 
-jest.mock("algoliasearch", () => ({
-  __esModule: true,
-  default: jest.fn(() => ({
-    initIndex: jest.fn(() => ({
-      saveObject: jest.fn().mockResolvedValue({}),
-      partialUpdateObject: jest.fn().mockResolvedValue({}),
-      deleteObject: jest.fn().mockResolvedValue({}),
-    })),
-  })),
-}))
-
-jest.mock("src/helpers/updateArticleIndex", () => ({
-  updateArticleIndex: jest.fn().mockResolvedValue(undefined),
-}))
-
 import db from "db"
 import { userRouter } from "src/server/routers/user"
 import { reviewRouter } from "src/server/routers/review"

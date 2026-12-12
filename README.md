@@ -24,10 +24,6 @@ Ensure the `.env.local` file has required environment variables:
 
 ```
 DATABASE_URL=postgresql://<YOUR_DB_USERNAME>@localhost:5432/postreview-app
-ALGOLIA_APP_ID
-ALGOLIA_API_SEARCH_KEY
-ALGOLIA_API_ADMIN_KEY
-ALGOLIA_PREFIX
 POSTMARK_TOKEN
 UPLOADCARE_PUBLIC_KEY
 APP_ORIGIN=http://localhost:3000
